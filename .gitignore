@@ -1,0 +1,10 @@
+# Code::Blocks build & IDE files
+bin/
+obj/
+*.o
+*.exe
+*.layout
+*.depend
+
+# Raw dataset archive (folder facebook/ sudah diekstrak)
+facebook.tar

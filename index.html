@@ -1050,8 +1050,8 @@ pre code{font-size:inherit;overflow-wrap:normal}
   <div class="prose">
     <h3>4.2 Analisis pertumbuhan iteratif</h3>
     <p>
-      Pada varian iteratif, running time naik dari orde sepuluh ribu
-      milidetik-seperempat pada N kecil menjadi sekitar 0,35 ms pada N=10.000.
+      Pada varian iteratif, running time naik dari 0,0003 ms pada N=1 menjadi
+      0,3876 ms pada N=10.000.
       Kenaikan ini bukan sebanding dengan N, melainkan sebanding dengan kuadrat
       panjang urutan yang sesungguhnya. Panjang urutan yang sesungguhnya bukan
       N, melainkan banyaknya fitur aktif dalam rentang N. Pada N=10.000 dengan
@@ -1069,7 +1069,7 @@ pre code{font-size:inherit;overflow-wrap:normal}
 
     <h3>4.3 Analisis pertumbuhan rekursif naif</h3>
     <p>
-      Pada N=100 rekursif naif memerlukan waktu sekitar sebelas kali iteratif
+      Pada N=100 rekursif naif memerlukan waktu sekitar 12 kali iteratif
       untuk hasil yang sama. Pada N=224 jaraknya melebar menjadi sekitar 156
       kali. Perbandingan diambil pada N=224 karena di atas nilai tersebut
       rekursif naif tidak lagi dapat diselesaikan dalam anggaran langkah.
@@ -1096,7 +1096,7 @@ pre code{font-size:inherit;overflow-wrap:normal}
       Perbandingan antara rekursif naif dan rekursif memo inilah inti analisis.
       Keduanya memakai strategi rekursif yang sama; satu-satunya perbedaan
       adalah ada atau tidaknya penyimpanan hasil subpersoalan. Pada N=224
-      penambahan memoisasi menurunkan waktu sekitar 180 kali untuk hasil yang
+      penambahan memoisasi menurunkan waktu sekitar 182 kali untuk hasil yang
       identik.
     </p>
   </div>
@@ -1108,10 +1108,10 @@ pre code{font-size:inherit;overflow-wrap:normal}
         <tr><th scope="col" class="th-left">Perbandingan</th><th scope="col">Rasio waktu</th><th scope="col" class="th-left">Keterangan</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">Rek naif vs iteratif, N=100</th><td>± 11 kali lebih lambat</td><td class="th-left">selisih mulai terlihat</td></tr>
+        <tr><th scope="row">Rek naif vs iteratif, N=100</th><td>± 12 kali lebih lambat</td><td class="th-left">selisih mulai terlihat</td></tr>
         <tr><th scope="row">Rek naif vs iteratif, N=224</th><td>± 156 kali lebih lambat</td><td class="th-left">batas akhir pengukuran naif</td></tr>
-        <tr><th scope="row">Rek naif vs memo, N=224</th><td>± 180 kali lebih lambat</td><td class="th-left">efek memoisasi</td></tr>
-        <tr><th scope="row">Memo vs iteratif, N=10.000</th><td>± 1,9 kali lebih lambat</td><td class="th-left">biaya tabel memo penuh</td></tr>
+        <tr><th scope="row">Rek naif vs memo, N=224</th><td>± 182 kali lebih lambat</td><td class="th-left">efek memoisasi</td></tr>
+        <tr><th scope="row">Memo vs iteratif, N=10.000</th><td>± 1,8 kali lebih lambat</td><td class="th-left">biaya tabel memo penuh</td></tr>
       </tbody>
     </table>
   </div>
@@ -1348,7 +1348,7 @@ pre code{font-size:inherit;overflow-wrap:normal}
       <li>LCS dapat dipakai untuk mendeteksi kemiripan pola perilaku dua akun, dengan syarat data akun direpresentasikan sebagai urutan posisi fitur aktif, bukan sebagai vektor biner mentah.</li>
       <li>Ketiga implementasi menghasilkan panjang LCS yang identik pada seluruh ukuran masukan yang diuji, sehingga kebenaran ketiganya saling memverifikasi.</li>
       <li>Kelas kompleksitas waktu ketiganya adalah O(m·n) untuk iteratif, O(2<sup>m+n</sup>) untuk rekursif naif, dan O(m·n) untuk rekursif memo. Hasil pengukuran running time konsisten dengan ketiga kelas tersebut.</li>
-      <li>Pada N=224, rekursif naif sekitar 156 kali lebih lambat daripada iteratif, dan sekitar 180 kali lebih lambat daripada rekursif memo, untuk hasil yang sama persis.</li>
+      <li>Pada N=224, rekursif naif sekitar 156 kali lebih lambat daripada iteratif, dan sekitar 182 kali lebih lambat daripada rekursif memo, untuk hasil yang sama persis.</li>
       <li>Representasi data yang salah dapat membuat algoritma yang benar menghasilkan kesimpulan yang salah: pada representasi vektor mentah, 190 dari 190 pasangan ditandai bot, sehingga deteksi kehilangan makna.</li>
     </ol>
 

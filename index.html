@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deteksi Kemiripan Pola Perilaku Akun dengan LCS — Tugas Besar AKA</title>
+<meta name="description" content="Laporan pengukuran deteksi indikasi bot pada dataset jejaring sosial Facebook ego-network memakai Longest Common Subsequence, membandingkan varian iteratif, rekursif, dan rekursif memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f4ed'/%3E%3Crect x='4' y='4' width='24' height='2' fill='%2317150f'/%3E%3Crect x='4' y='26' width='24' height='2' fill='%2317150f'/%3E%3Cpath d='M8 20 L14 12 L20 16 L24 9' stroke='%237a1f1f' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f7f4ed;
+  --paper-2:#efeae0;
+  --ink:#17150f;
+  --ink-2:#3d3930;
+  --ink-3:#6b6558;
+  --rule:#cfc7b6;
+  --rule-2:#e2dbcc;
+  --oxblood:#7a1f1f;
+  --oxblood-2:#a83232;
+  --moss:#4a5d3a;
+  --measure:66ch;
+  --masthead-h:0px;
+}
+*{box-sizing:border-box}
+html{
+  -webkit-text-size-adjust:100%;
+  scroll-behavior:smooth;
+  scroll-padding-block-start:calc(var(--masthead-h) + 1.25rem);
+}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+  font-size:18px;
+  line-height:1.6;
+  font-kerning:normal;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+h1,h2,h3{
+  font-family:"Libre Caslon Display",Georgia,serif;
+  font-weight:400;
+  line-height:1.15;
+  letter-spacing:-0.01em;
+  margin:0;
+  text-wrap:balance;
+}
+code,kbd,samp,pre,.mono{
+  font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:0.82em;
+  font-variant-ligatures:none;
+}
+a{color:var(--oxblood);text-decoration-thickness:from-font;text-underline-offset:0.12em}
+a:hover{color:var(--oxblood-2)}
+b,strong{font-weight:500}
+
+.skip{
+  position:absolute;inset-inline-start:-9999px;top:0;z-index:100;
+  background:var(--ink);color:var(--paper);padding:0.7rem 1rem;
+  font-family:"JetBrains Mono",monospace;font-size:0.8rem;text-decoration:none;
+}
+.skip:focus{inset-inline-start:1rem;top:1rem}
+
+.masthead{
+  position:sticky;top:0;z-index:50;
+  background:var(--paper);
+  border-block-end:1px solid var(--ink);
+}
+.masthead__in{
+  max-width:1180px;margin:0 auto;
+  padding:0.55rem clamp(1rem,4vw,2.5rem);
+  display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:0.4rem 1.5rem;
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.7rem;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+.masthead__id{color:var(--ink);font-weight:500}
+.masthead nav{display:flex;flex-wrap:wrap;gap:0.35rem 1.15rem;margin-inline-start:auto}
+.masthead nav a{
+  color:var(--ink-2);text-decoration:none;
+  border-block-end:1px solid transparent;
+  padding-block:0.28rem;
+  padding-block-end:0.2rem;
+  min-height:24px;
+  display:inline-flex;
+  align-items:center;
+}
+.masthead nav a:hover,.masthead nav a:focus-visible{
+  color:var(--oxblood);border-block-end-color:var(--oxblood);
+}
+.masthead nav a[aria-current="true"]{color:var(--oxblood);border-block-end-color:var(--oxblood)}
+
+/* hit area 44px saat pointer kasar / hover tidak tersedia (WCAG 2.5.8) */
+@media (hover:none),(pointer:coarse){
+  .masthead nav a{
+    min-height:44px;
+    padding-block:0.6rem;
+  }
+  .btn{min-height:44px}
+  .field select,.field input{min-height:44px}
+}
+
+:focus-visible{outline:2px solid var(--oxblood);outline-offset:3px}
+
+.cover{
+  max-width:1180px;margin:0 auto;
+  padding:clamp(2.5rem,7vw,6rem) clamp(1rem,4vw,2.5rem) 0;
+}
+.cover__eyebrow{
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--oxblood);margin:0 0 1.4rem;
+}
+.cover h1{
+  font-size:clamp(2.5rem,7.2vw,5.6rem);
+  max-width:20ch;
+}
+.cover__sub{
+  margin:1.6rem 0 0;
+  max-width:56ch;
+  font-size:clamp(1.05rem,1.7vw,1.32rem);
+  line-height:1.5;
+  color:var(--ink-2);
+}
+.cover__meta{
+  margin:2.6rem 0 0;
+  padding-block-start:1.1rem;
+  border-block-start:1px solid var(--ink);
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));
+  gap:1.1rem 2rem;
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.72rem;letter-spacing:0.05em;text-transform:uppercase;
+}
+.cover__meta dt{color:var(--ink-3);margin:0 0 0.25rem}
+.cover__meta dd{margin:0;color:var(--ink);font-size:0.82rem;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+
+main{max-width:1180px;margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem)}
+section{padding-block:clamp(2.6rem,6vw,4.4rem);border-block-start:1px solid var(--rule)}
+section:first-of-type{border-block-start:0}
+.sec__head{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:baseline;gap:1rem;
+  margin-block-end:1.6rem;
+}
+.sec__head h2{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+.sec__num{
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.7rem;letter-spacing:0.1em;color:var(--ink-3);
+  white-space:nowrap;
+}
+.prose{max-width:var(--measure)}
+.prose p{margin:0 0 1.05em;text-wrap:pretty}
+.prose p:last-child{margin-block-end:0}
+.prose h3{font-size:1.16rem;margin:2rem 0 0.7rem;font-family:"EB Garamond",serif;font-weight:500;letter-spacing:0}
+.prose ul,.prose ol{margin:0 0 1.05em;padding-inline-start:1.35em}
+.prose li{margin-block-end:0.45em;text-wrap:pretty}
+.prose li::marker{color:var(--ink-3)}
+
+.lede{
+  font-size:1.1rem;line-height:1.55;color:var(--ink-2);
+  max-width:var(--measure);
+  padding-inline-start:1rem;border-inline-start:2px solid var(--oxblood);
+  margin:0 0 1.8rem;
+}
+
+.figures{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));
+  gap:0;
+  border-block:1px solid var(--ink);
+  margin:2rem 0;
+}
+.fig{padding:1.15rem 1.1rem;border-inline-end:1px solid var(--rule-2)}
+.fig:last-child{border-inline-end:0}
+.fig__n{
+  display:block;
+  font-family:"JetBrains Mono",monospace;
+  font-size:clamp(1.5rem,3.2vw,2.1rem);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-0.02em;line-height:1.1;
+  color:var(--oxblood);
+  overflow-wrap:anywhere;
+}
+.fig__l{
+  display:block;margin-block-start:0.45rem;
+  font-size:0.82rem;line-height:1.4;color:var(--ink-3);
+  max-width:22ch;
+}
+
+.tablewrap{
+  overflow-x:auto;
+  border:1px solid var(--ink);
+  margin:1.8rem 0;
+  background:var(--paper);
+  -webkit-overflow-scrolling:touch;
+}
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:38rem;
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.76rem;
+  font-variant-numeric:tabular-nums;
+}
+caption{
+  caption-side:top;
+  text-align:start;
+  padding:0.75rem 0.9rem;
+  font-family:"EB Garamond",serif;
+  font-size:0.92rem;
+  font-style:italic;
+  color:var(--ink-2);
+  border-block-end:1px solid var(--rule);
+}
+th,td{padding:0.5rem 0.7rem;text-align:right;white-space:nowrap}
+thead th{
+  background:var(--paper-2);
+  border-block-end:1px solid var(--ink);
+  font-weight:500;color:var(--ink);
+  font-size:0.68rem;letter-spacing:0.04em;text-transform:uppercase;
+}
+tbody th{text-align:left;font-weight:400;color:var(--ink)}
+tbody tr+tr td,tbody tr+tr th{border-block-start:1px solid var(--rule-2)}
+tbody tr:hover{background:var(--paper-2)}
+td.na{color:var(--ink-3)}
+tfoot td{
+  border-block-start:1px solid var(--ink);
+  font-family:"EB Garamond",serif;font-size:0.85rem;
+  text-align:start;white-space:normal;color:var(--ink-3);
+  padding-block:0.6rem;
+}
+.th-left{text-align:left}
+
+.bar{
+  display:grid;
+  grid-template-columns:5.5rem repeat(3,minmax(0,1fr));
+  gap:0.5rem 0.75rem;
+  align-items:center;
+  padding-block:0.62rem;
+  border-block-end:1px solid var(--rule-2);
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.7rem;
+  font-variant-numeric:tabular-nums;
+}
+.bars{border-block-start:1px solid var(--ink);margin:1.8rem 0}
+.bar__n{color:var(--ink);font-weight:500}
+.bar__track{position:relative;height:0.85rem;background:var(--paper-2);border:1px solid var(--rule)}
+.bar__fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ink-3)}
+.bar__fill--iter{background:var(--moss)}
+.bar__fill--rek{background:var(--oxblood)}
+.bar__fill--memo{background:var(--ink-2)}
+.bar__v{margin-inline-start:0.4rem;font-size:0.66rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.bar__cell{display:flex;align-items:center;min-width:0}
+.bar__legend{
+  display:flex;flex-wrap:wrap;gap:0.5rem 1.4rem;
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.68rem;letter-spacing:0.04em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 0.9rem;
+}
+.bar__legend span{display:inline-flex;align-items:center;gap:0.4rem}
+.swatch{width:0.7rem;height:0.7rem;border:1px solid var(--rule);display:inline-block}
+
+.chart{
+  margin:1.8rem 0 0;
+  border:1px solid var(--ink);
+  background:var(--paper);
+}
+.chart__cap{
+  padding:0.7rem 0.9rem;
+  border-block-end:1px solid var(--rule);
+  font-family:"EB Garamond",serif;
+  font-size:0.92rem;font-style:italic;color:var(--ink-2);
+}
+.chart svg{display:block;width:100%;height:auto;max-width:100%}
+.chart__axis{stroke:var(--ink);stroke-width:1}
+.chart__grid{stroke:var(--rule-2);stroke-width:1}
+.chart__tick{font-family:"JetBrains Mono",monospace;font-size:9px;fill:var(--ink-3)}
+.chart__label{font-family:"JetBrains Mono",monospace;font-size:9px;fill:var(--ink);letter-spacing:0.04em;text-transform:uppercase}
+.chart__line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chart__dot{stroke:var(--paper);stroke-width:1.5}
+.chart__legend{
+  display:flex;flex-wrap:wrap;gap:0.4rem 1.3rem;
+  padding:0.65rem 0.9rem;
+  border-block-start:1px solid var(--rule);
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.68rem;letter-spacing:0.04em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+.chart__legend span{display:inline-flex;align-items:center;gap:0.4rem}
+.chart__swatch{width:1.05rem;height:2px;display:inline-block}
+.chart__note{
+  padding:0.6rem 0.9rem 0.8rem;
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.66rem;line-height:1.6;color:var(--ink-3);
+  border-block-start:1px solid var(--rule-2);
+}
+
+.tool{border:1px solid var(--ink);background:var(--paper);margin:1.8rem 0}
+.tool__head{
+  padding:0.8rem 1rem;
+  border-block-end:1px solid var(--rule);
+  background:var(--paper-2);
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.7rem;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--ink-3);
+  display:flex;flex-wrap:wrap;gap:0.4rem 1rem;align-items:baseline;
+}
+.tool__head b{color:var(--ink);font-weight:500}
+.tool__body{padding:1rem}
+.picker{display:grid;gap:0.85rem;margin:0 0 1.1rem}
+.picker__row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  gap:0.7rem;align-items:end;
+}
+.field{display:grid;gap:0.28rem;min-width:0}
+.field label{
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.66rem;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+.field select,.field input{
+  font-family:"JetBrains Mono",monospace;
+  font-size:16px;
+  padding:0.5rem 0.6rem;
+  border:1px solid var(--ink);
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:0;
+  width:100%;
+  min-width:0;
+}
+.btn{
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.74rem;letter-spacing:0.05em;text-transform:uppercase;
+  padding:0.62rem 1.1rem;
+  border:1px solid var(--ink);
+  background:var(--ink);color:var(--paper);
+  border-radius:0;cursor:pointer;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--oxblood);border-color:var(--oxblood)}
+.btn:active{transform:translateY(1px)}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn--ghost:hover{background:var(--paper-2);color:var(--oxblood);border-color:var(--oxblood)}
+
+.result{border-block-start:1px solid var(--ink);padding-block-start:1rem;margin-block-start:0.4rem}
+.result__top{display:flex;flex-wrap:wrap;gap:0.5rem 1.6rem;align-items:baseline;margin-block-end:0.9rem}
+.result__sim{
+  font-family:"JetBrains Mono",monospace;
+  font-size:clamp(1.9rem,4.6vw,2.8rem);
+  font-variant-numeric:tabular-nums;
+  line-height:1;letter-spacing:-0.02em;
+  color:var(--oxblood);
+}
+.result__verdict{
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.72rem;letter-spacing:0.07em;text-transform:uppercase;
+  padding:0.32rem 0.6rem;border:1px solid currentColor;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.verdict--bot{color:var(--oxblood)}
+.verdict--normal{color:var(--moss)}
+.result__grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));
+  gap:0.85rem 1.4rem;
+  font-family:"JetBrains Mono",monospace;font-size:0.72rem;
+  font-variant-numeric:tabular-nums;
+}
+.result__grid div{min-width:0}
+.result__grid dt,.result__grid span.k{
+  display:block;color:var(--ink-3);
+  font-size:0.64rem;letter-spacing:0.06em;text-transform:uppercase;
+  margin-block-end:0.18rem;
+}
+.result__grid span.v{color:var(--ink);font-size:0.86rem}
+.strands{margin-block-start:1.1rem}
+.strands__label{
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.64rem;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 0.45rem;
+}
+.strand{display:flex;flex-wrap:wrap;gap:2px;margin-block-end:0.35rem}
+.cell{width:9px;height:9px;border:1px solid var(--rule-2);background:transparent;flex:0 0 auto}
+.cell--on{background:var(--ink-3);border-color:var(--ink-3)}
+.cell--match{background:var(--oxblood);border-color:var(--oxblood)}
+.cell--a.cell--on{background:var(--moss);border-color:var(--moss)}
+.cell--b.cell--on{background:var(--ink-2);border-color:var(--ink-2)}
+.cell--a.cell--match,.cell--b.cell--match{background:var(--oxblood);border-color:var(--oxblood)}
+.empty{font-family:"EB Garamond",serif;font-size:0.92rem;font-style:italic;color:var(--ink-3);margin:0.6rem 0 0}
+.err{
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.74rem;color:var(--oxblood);
+  border-inline-start:2px solid var(--oxblood);
+  padding-inline-start:0.7rem;margin:0.6rem 0 0;
+}
+.hint{font-family:"JetBrains Mono",monospace;font-size:0.66rem;color:var(--ink-3);margin:0.7rem 0 0;line-height:1.5}
+
+/* state: memuat — skeleton yang meniru bentuk tabel akhir */
+.skel{display:grid;gap:0.5rem;padding:0.15rem 0}
+.skel__row{
+  display:grid;
+  grid-template-columns:5.5rem repeat(3,minmax(0,1fr));
+  gap:0.75rem;align-items:center;
+  height:1.5rem;
+}
+.skel__box{
+  height:0.7rem;
+  background:var(--paper-2);
+  border:1px solid var(--rule);
+}
+.skel__note{
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.66rem;color:var(--ink-3);
+  margin:0.6rem 0 0;
+}
+@media (prefers-reduced-motion:no-preference){
+  .skel__box{animation:skelPulse 1.4s ease-in-out infinite}
+  @keyframes skelPulse{0%,100%{opacity:1}50%{opacity:0.45}}
+}
+
+pre{
+  margin:1.5rem 0;padding:0.95rem 1.05rem;
+  background:var(--paper-2);border:1px solid var(--rule);
+  overflow-x:auto;font-size:0.74rem;line-height:1.65;tab-size:2;
+}
+pre code{font-size:inherit}
+
+.findings{list-style:none;margin:1.6rem 0 0;padding:0;counter-reset:f}
+.findings li{
+  counter-increment:f;
+  display:grid;grid-template-columns:2.4rem minmax(0,1fr);
+  gap:0 0.9rem;padding-block:1.05rem;
+  border-block-start:1px solid var(--rule-2);
+}
+.findings li::before{
+  content:counter(f,decimal-leading-zero);
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.7rem;color:var(--oxblood);
+  padding-block-start:0.28rem;font-variant-numeric:tabular-nums;
+}
+.findings h3{
+  font-family:"EB Garamond",serif;font-weight:500;
+  font-size:1.02rem;letter-spacing:0;line-height:1.4;margin:0 0 0.35rem;
+}
+.findings p{margin:0;font-size:0.95rem;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.findings .was{
+  display:block;margin-block-start:0.4rem;
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.68rem;color:var(--ink-3);overflow-wrap:anywhere;
+}
+.findings .was b{color:var(--oxblood);font-weight:400}
+
+.colophon{
+  max-width:1180px;margin:0 auto;
+  padding:clamp(2rem,4vw,3rem) clamp(1rem,4vw,2.5rem) clamp(3rem,6vw,5rem);
+  border-block-start:1px solid var(--ink);
+  font-family:"JetBrains Mono",monospace;
+  font-size:0.7rem;line-height:1.75;color:var(--ink-3);
+}
+.colophon__grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));
+  gap:1.4rem 2.2rem;margin-block-end:1.6rem;
+}
+.colophon h2{
+  font-family:"EB Garamond",serif;font-weight:500;
+  font-size:0.92rem;letter-spacing:0;line-height:1.4;
+  color:var(--ink);margin:0 0 0.5rem;
+}
+.colophon dl{margin:0}
+.colophon dt{color:var(--ink-3);margin-block-start:0.5rem}
+.colophon dt:first-child{margin-block-start:0}
+.colophon dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.colophon p{margin:0 0 0.7rem;max-width:70ch}
+.colophon__rule{border:0;border-block-start:1px solid var(--rule);margin:1.6rem 0}
+
+@media (max-width:46rem){
+  body{font-size:17px}
+  .masthead__in{font-size:0.64rem;gap:0.35rem 0.9rem}
+  .masthead nav{margin-inline-start:0;width:100%}
+  .picker__row{grid-template-columns:minmax(0,1fr)}
+  .picker__row .btn{width:100%}
+  .bar{grid-template-columns:3.2rem minmax(0,1fr)}
+  .sec__head{grid-template-columns:minmax(0,1fr)}
+  .sec__num{order:-1}
+  .findings li{grid-template-columns:1.9rem minmax(0,1fr);gap:0 0.6rem}
+  .fig{border-inline-end:0;border-block-end:1px solid var(--rule-2)}
+  .fig:last-child{border-block-end:0}
+}
+@media (max-width:26rem){
+  .bar{grid-template-columns:minmax(0,1fr)}
+  .bar__n{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}
+}
+@media print{
+  :root{--paper:#fff;--paper-2:#fff}
+  .masthead,.skip,.tool{display:none}
+  body{font-size:11pt;color:#000}
+  a{color:#000;text-decoration:underline}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:8pt;word-break:break-all}
+  section{break-inside:avoid;border-block-start:1px solid #000}
+  .tablewrap{overflow:visible;border:1px solid #000}
+  table{min-width:0;font-size:8pt}
+  .figures{break-inside:avoid}
+  .chart{break-inside:avoid}
+  pre{background:#f4f4f4;border:1px solid #999}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lompat ke isi</a>
+
+<header class="masthead" id="masthead">
+  <div class="masthead__in">
+    <span class="masthead__id">TUBES AKA — LCS</span>
+    <span>Ego 0 · SNAP Facebook</span>
+    <nav aria-label="Bagian laporan">
+      <a href="#masalah">Masalah</a>
+      <a href="#metode">Metode</a>
+      <a href="#uji">Uji</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#temuan">Temuan</a>
+    </nav>
+  </div>
+</header>
+
+<div class="cover">
+  <p class="cover__eyebrow">Tugas Besar Analisis Kompleksitas Algoritma</p>
+  <h1>Mendeteksi kemiripan pola perilaku dua akun dengan Longest Common Subsequence</h1>
+  <p class="cover__sub">
+    Program C++ yang membaca 347 akun dari dataset jejaring sosial, meringkas
+    tiap akun menjadi urutan fitur aktif, lalu mengukur kemiripan perilakunya.
+    Tiga varian LCS dibandingkan: iteratif, rekursif, dan rekursif dengan
+    memoisasi — lengkap dengan kelas kompleksitas dan grafik running time.
+  </p>
+  <dl class="cover__meta">
+    <div><dt>Dataset</dt><dd>SNAP Facebook ego-network, ego 0</dd></div>
+    <div><dt>Akun dibaca</dt><dd>347 node, 224 dimensi fitur</dd></div>
+    <div><dt>Bahasa</dt><dd>C++11, g++ -O2</dd></div>
+    <div><dt>Rentang uji</dt><dd>N = 1 sampai 10.000</dd></div>
+  </dl>
+</div>
+
+<main id="main">
+
+  <section id="masalah" aria-labelledby="h-masalah">
+    <div class="sec__head">
+      <h2 id="h-masalah">Masalahnya bukan menulis LCS</h2>
+      <span class="sec__num">01 / 05</span>
+    </div>
+
+    <p class="lede">
+      LCS adalah algoritma buku teks. Yang menentukan hasil tugas ini adalah
+      keputusan tentang data apa yang diumpankan ke dalamnya.
+    </p>
+
+    <div class="prose">
+      <p>
+        Dataset <code>.feat</code> dari SNAP berisi vektor biner yang sangat
+        jarang. Satu baris punya 224 kolom, tetapi rata-rata hanya 9,56 kolom
+        bernilai 1. Sisanya nol. Kalau vektor mentah itu langsung dimasukkan ke
+        LCS, hampir setiap posisi nol akan cocok dengan posisi nol di akun lain,
+        dan kemiripan meledak jadi sembilan puluhan persen untuk semua pasangan.
+      </p>
+      <p>
+        Pengukuran pada 190 pasangan akun di ego 0 membuktikannya: dengan vektor
+        mentah, <strong>seluruh 190 pasangan</strong> melewati ambang 80% pada
+        N=10 maupun N=100. Detektor yang menandai semuanya sama saja dengan
+        detektor yang tidak menandai apa pun.
+      </p>
+    </div>
+
+    <div class="figures" role="list">
+      <div class="fig" role="listitem">
+        <span class="fig__n">190/190</span>
+        <span class="fig__l">pasangan ditandai bot bila LCS jalan di vektor mentah</span>
+      </div>
+      <div class="fig" role="listitem">
+        <span class="fig__n">30,8%</span>
+        <span class="fig__l">median kemiripan setelah LCS jalan di posisi fitur aktif</span>
+      </div>
+      <div class="fig" role="listitem">
+        <span class="fig__n">0–100%</span>
+        <span class="fig__l">rentang kemiripan yang sekarang benar-benar bervariasi</span>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>
+        Perbaikannya satu baris konsep: ringkas tiap akun menjadi
+        <strong>daftar posisi fitur yang aktif</strong>, lalu jalankan LCS atas
+        urutan posisi itu. Dua akun sekarang dianggap mirip hanya kalau fitur
+        yang menyala menempati urutan yang sama — bukan karena sama-sama punya
+        banyak nol.
+      </p>
+    </div>
+  </section>
+
+  <section id="metode" aria-labelledby="h-metode">
+    <div class="sec__head">
+      <h2 id="h-metode">Tiga varian, satu jawaban</h2>
+      <span class="sec__num">02 / 05</span>
+    </div>
+
+    <p class="lede">
+      Ketiga implementasi harus menghasilkan panjang LCS yang identik. Kalau
+      berbeda, ada yang salah. Itu uji kebenaran yang dipakai di sini.
+    </p>
+
+    <div class="prose">
+      <h3>Iteratif — O(m·n) waktu, O(n) memori</h3>
+      <p>
+        Dua baris tabel DP yang bergulir. Dipakai sebagai acuan kebenaran dan
+        sebagai pembanding waktu.
+      </p>
+
+      <h3>Rekursif naif — O(2<sup>m+n</sup>) waktu, O(m+n) memori</h3>
+      <p>
+        Implementasi langsung dari definisi rekursif, tanpa memoisasi. Sengaja
+        dipertahankan sebagai pembanding "sebelum optimasi". Dibatasi anggaran
+        50 juta pemanggilan, karena tanpa batas program membeku: pada ukuran
+        sekuens 22 saja versi tanpa batas tidak selesai dalam 10 detik.
+      </p>
+
+      <h3>Rekursif memo — O(m·n) waktu, O(m·n) memori</h3>
+      <p>
+        Struktur tetap rekursif, tetapi setiap subpersoalan disimpan sehingga
+        hanya dihitung sekali. Ini yang menunjukkan bahwa lonjakan waktu pada
+        varian naif berasal dari perhitungan berulang, bukan dari rekursi itu
+        sendiri.
+      </p>
+
+      <h3>Metrik</h3>
+      <p>
+        Kemiripan memakai koefisien Dice atas urutan posisi:
+      </p>
+<pre><code>kemiripan = 2 · LCS(A,B) / (|A| + |B|) · 100%</code></pre>
+      <p>
+        Jaccard (<code>|A ∩ B| / |A ∪ B|</code>) ikut dihitung sebagai pembanding,
+        karena LCS bisa lebih besar dari irisan sesungguhnya ketika urutan
+        berbeda tetap cocok. Akun dinyatakan terindikasi mirip bila kemiripan
+        mencapai ambang, default 60%.
+      </p>
+    </div>
+  </section>
+
+  <section id="uji" aria-labelledby="h-uji">
+    <div class="sec__head">
+      <h2 id="h-uji">Uji coba pada data asli</h2>
+      <span class="sec__num">03 / 05</span>
+    </div>
+
+    <p class="lede">
+      Pilih dua akun dari 48 akun ego 0 yang dimuat di halaman ini, lalu hitung.
+      Semua perhitungan berjalan di browser memakai posisi fitur asli dari
+      dataset, bukan angka contoh.
+    </p>
+
+    <div class="tool">
+      <div class="tool__head">
+        <b>Penghitung kemiripan</b>
+        <span>48 akun · ego 0 · 224 dimensi</span>
+        <span id="tool-status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="tool__body">
+        <form class="picker" id="picker" novalidate>
+          <div class="picker__row">
+            <div class="field">
+              <label for="akunA">Akun A</label>
+              <select id="akunA" name="akunA"></select>
+            </div>
+            <div class="field">
+              <label for="akunB">Akun B</label>
+              <select id="akunB" name="akunB"></select>
+            </div>
+            <button class="btn" type="submit">Hitung</button>
+          </div>
+          <div class="picker__row">
+            <div class="field">
+              <label for="threshold">Ambang bot (%)</label>
+              <input id="threshold" name="threshold" type="number" min="0" max="100" step="1" value="60" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="metode">Algoritma</label>
+              <select id="metode" name="metode">
+                <option value="iter">Iteratif — O(m·n)</option>
+                <option value="memo">Rekursif memo — O(m·n)</option>
+                <option value="naif">Rekursif naif — O(2^(m+n))</option>
+              </select>
+            </div>
+            <button class="btn btn--ghost" type="button" id="pasangan-acak">Pasangan acak</button>
+          </div>
+        </form>
+
+        <div class="result" id="result">
+          <p class="empty" id="result-empty">Belum ada yang dihitung. Pilih dua akun lalu tekan Hitung.</p>
+          <div id="result-body" hidden>
+            <div class="result__top">
+              <span class="result__sim" id="out-sim">—</span>
+              <span class="result__verdict" id="out-verdict">—</span>
+            </div>
+            <dl class="result__grid">
+              <div><dt>Akun A</dt><span class="v" id="out-a">—</span></div>
+              <div><dt>Akun B</dt><span class="v" id="out-b">—</span></div>
+              <div><dt>Panjang LCS</dt><span class="v" id="out-lcs">—</span></div>
+              <div><dt>Fitur aktif</dt><span class="v" id="out-active">—</span></div>
+              <div><dt>Jaccard</dt><span class="v" id="out-jac">—</span></div>
+              <div><dt>Waktu</dt><span class="v" id="out-time">—</span></div>
+            </dl>
+            <div class="strands" id="strands"></div>
+            <p class="hint">
+              Kotak = 224 posisi fitur. Hijau: fitur aktif akun A. Gelap: fitur
+              aktif akun B. Merah: posisi yang termasuk dalam LCS.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>
+        Dua contoh yang bisa dicoba: <strong>207 vs 250</strong> menghasilkan
+        kemiripan 80,0% dengan 10 fitur aktif di masing-masing pihak, sedangkan
+        <strong>278 vs 331</strong> menghasilkan 0,0% — tidak satu pun fitur
+        aktifnya berurutan sama.
+      </p>
+    </div>
+  </section>
+
+  <section id="benchmark" aria-labelledby="h-benchmark">
+    <div class="sec__head">
+      <h2 id="h-benchmark">Waktu eksekusi yang sebenarnya</h2>
+      <span class="sec__num">04 / 05</span>
+    </div>
+
+    <p class="lede">
+      Diukur pada akun 207 vs 250, g++ -O2, satu mesin. Ukuran masukan mengikuti
+      rentang yang diminta tugas, dari 1 sampai 10.000. Angka diambil langsung
+      dari keluaran program, bukan perkiraan.
+    </p>
+
+    <div class="tablewrap">
+      <table id="tbl-bench">
+        <caption>Tabel perbandingan running time tiap varian LCS terhadap jumlah posisi fitur yang dipindai (N).</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="th-left">N</th>
+            <th scope="col">Aktif A</th>
+            <th scope="col">Aktif B</th>
+            <th scope="col">LCS</th>
+            <th scope="col">Iter (ms)</th>
+            <th scope="col">Rek naif (ms)</th>
+            <th scope="col">Memo (ms)</th>
+          </tr>
+        </thead>
+        <tbody id="bench-body">
+          <tr><td colspan="7" class="na">Memuat data benchmark…</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="7">Rek naif dilewati saat m+n melewati 26 — bukan gagal, tetapi tidak layak ditunggu. Pada N=224 ia masih selesai, dan hasilnya <span id="ratio-note">jauh lebih lambat</span> daripada iteratif untuk panjang LCS yang sama persis.</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="bar__legend">
+      <span><i class="swatch" style="background:var(--moss)"></i>Iteratif</span>
+      <span><i class="swatch" style="background:var(--oxblood)"></i>Rekursif naif</span>
+      <span><i class="swatch" style="background:var(--ink-2)"></i>Rekursif memo</span>
+    </div>
+    <div class="bars" id="bars"></div>
+
+    <figure class="chart" id="chart-fig">
+      <figcaption class="chart__cap">
+        Grafik running time terhadap ukuran masukan, skala logaritmik pada kedua
+        sumbu. Ketiga varian diplot dari data yang sama dengan tabel di atas.
+      </figcaption>
+      <div id="chart-host">
+        <div class="skel" aria-hidden="true">
+          <div class="skel__row"><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div></div>
+          <div class="skel__row"><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div></div>
+          <div class="skel__row"><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div></div>
+        </div>
+        <p class="skel__note" id="chart-loading">Memuat grafik…</p>
+      </div>
+      <div class="chart__legend">
+        <span><i class="chart__swatch" style="background:var(--moss)"></i>Iteratif O(m·n)</span>
+        <span><i class="chart__swatch" style="background:var(--oxblood)"></i>Rekursif naif O(2^(m+n))</span>
+        <span><i class="chart__swatch" style="background:var(--ink-2)"></i>Rekursif memo O(m·n)</span>
+      </div>
+      <p class="chart__note">
+        Sumbu logaritmik: jarak yang sama berarti kelipatan yang sama. Rekursif
+        naif berhenti di N=224 karena anggaran langkahnya habis di atas itu —
+        bukan karena hasilnya nol. Iteratif dan memo berimpit sepanjang rentang,
+        sesuai kompleksitas waktunya yang sama.
+      </p>
+    </figure>
+
+    <div class="prose">
+      <p>
+        Yang perlu dibaca dari tabel ini: kolom LCS pada ketiga varian selalu
+        sama besar. Perbedaan waktunya murni biaya cara menghitung, bukan
+        perbedaan hasil. Pada N=224 rekursif naif memakan sekitar
+        <strong>150 kali</strong> waktu iteratif untuk angka yang identik.
+      </p>
+      <p>
+        Perhatikan juga baris N=500 ke atas: rekursif naif berhenti muncul bukan
+        karena dimatikan, tetapi karena anggaran langkahnya habis dan program
+        menandainya <em>dilewati</em> — bukan dianggap nol.
+      </p>
+      <p>
+        Kelas kompleksitasnya bisa dibaca langsung dari bentuk kurva. Iteratif
+        dan memo lurus dengan kemiringan landai pada skala log-log, sesuai
+        O(m·n). Rekursif naif melengkung tajam ke atas sebelum terpotong, sesuai
+        O(2<sup>m+n</sup>) — dan itulah alasan praktis memoisasi ada.
+      </p>
+    </div>
+  </section>
+
+  <section id="temuan" aria-labelledby="h-temuan">
+    <div class="sec__head">
+      <h2 id="h-temuan">Yang diperbaiki dari versi awal</h2>
+      <span class="sec__num">05 / 05</span>
+    </div>
+
+    <p class="lede">
+      Versi pertama program ini berjalan tanpa error, tetapi menghasilkan
+      kesimpulan yang salah. Enam hal berikut ditemukan lewat pengukuran, bukan
+      lewat membaca kode sekilas.
+    </p>
+
+    <ol class="findings">
+      <li>
+        <div>
+          <h3>Kemiripan tidak membedakan apa pun</h3>
+          <p>
+            LCS dijalankan pada vektor mentah, sehingga posisi nol yang
+            berlimpah ikut cocok. Semua 190 pasangan akun melewati ambang 80%.
+            Sekarang LCS berjalan pada urutan posisi fitur aktif, dan kemiripan
+            tersebar wajar dari 0% sampai 100%.
+          </p>
+          <span class="was">sebelum: <b>190/190 pasangan</b> ditandai bot pada N=10 dan N=100</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Rekursif membekukan program, bukan sekadar lambat</h3>
+          <p>
+            Tanpa memoisasi dan tanpa batas, ukuran sekuens 22 tidak selesai
+            dalam 10 detik. Ditambahkan anggaran langkah dan varian rekursif
+            memo, sehingga rekursif naif sekarang terukur dan dilaporkan
+            sebagai dilewati ketika anggarannya habis.
+          </p>
+          <span class="was">sebelum: <b>timeout</b> pada N=22 di mode rekursif</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Tabel benchmark tidak sejajar</h3>
+          <p>
+            Header "Waktu Iter (ms)" panjangnya 15 karakter, tetapi kolomnya
+            hanya selebar 13, sehingga garis tabel meleset dari isinya. Lebar
+            kolom sekarang dihitung dari header, bukan ditebak.
+          </p>
+          <span class="was">sebelum: header meluber <b>2 karakter</b> melewati batas kolom</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Format angka bocor ke menu berikutnya</h3>
+          <p>
+            Setelah mencetak waktu dengan <code>fixed</code> dan
+            <code>setprecision(4)</code>, ambang batas tampil sebagai
+            <code>80.0000%</code> dan kemudian <code>6e+01</code>. Setiap
+            pemakaian format sekarang dikembalikan dengan
+            <code>defaultfloat</code>.
+          </p>
+          <span class="was">sebelum: ambang tampil <b>6e+01</b> alih-alih 60.0</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>README tidak terbaca di GitHub</h3>
+          <p>
+            Berkas README tersimpan sebagai UTF-16 LE dengan BOM, sehingga
+            halaman repo menampilkan karakter rusak. Ditulis ulang sebagai
+            UTF-8 berisi metode, angka pengukuran, dan hasil benchmark.
+          </p>
+          <span class="was">sebelum: <b>UTF-16 LE + CRLF</b>, hanya berisi "# TUBES-AKA"</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Masukan salah membuat menu berputar</h3>
+          <p>
+            Mengetik huruf pada prompt angka membuat <code>cin</code> masuk
+            status gagal dan menu berulang tanpa henti. Sekarang status
+            dibersihkan, masukan tidak valid ditolak dengan pesan, dan EOF
+            keluar dengan rapi. Ego yang filenya tidak ada juga ditolak sebelum
+            mengubah pengaturan.
+          </p>
+          <span class="was">sebelum: <b>loop tak berujung</b> pada masukan non-numerik</span>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="jalan" aria-labelledby="h-jalan">
+    <div class="sec__head">
+      <h2 id="h-jalan">Menjalankan sendiri</h2>
+      <span class="sec__num">Lampiran</span>
+    </div>
+    <div class="prose">
+      <p>Build dari sumber, lalu jalankan:</p>
+<pre><code>g++ -std=c++11 -O2 -Wall -Wextra -o bin/lcs src/main.cpp src/lcs.cpp
+./bin/lcs</code></pre>
+      <p>
+        Menu 1 menguji satu pasangan akun dengan algoritma pilihan. Menu 2
+        menjalankan benchmark untuk banyak N sekaligus lalu mencetak tabel dan
+        grafik batang. Menu 3 mengubah ego, ID akun, dan ambang batas.
+      </p>
+      <p>
+        Catatan penting saat memilih N: pada ego 0, N=10 hanya menyentuh 0,29
+        fitur aktif per akun — maksimum 2 dari 347 akun. Pakai
+        <strong>N=224</strong> atau lebih kalau ingin hasil yang bermakna.
+        Pasangan default sudah diset ke 207 vs 250 supaya program langsung
+        memperlihatkan kasus terindikasi mirip.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <div class="colophon__grid">
+    <div>
+      <h2>Sumber data</h2>
+      <dl>
+        <dt>Dataset</dt>
+        <dd>SNAP Facebook ego-network (Stanford Network Analysis Project), ego 0</dd>
+        <dt>Berkas</dt>
+        <dd>facebook/0.feat — 347 node, 224 dimensi</dd>
+        <dt>Repositori</dt>
+        <dd><a href="https://github.com/DHO212/TUBES-AKA">github.com/DHO212/TUBES-AKA</a></dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Pengukuran</h2>
+      <dl>
+        <dt>Kompiler</dt>
+        <dd>g++ -std=c++11 -O2 -Wall -Wextra</dd>
+        <dt>Tabel benchmark</dt>
+        <dd>Akun 207 vs 250, ego 0, satu mesin</dd>
+        <dt>Rentang uji</dt>
+        <dd>N = 1, 10, 20, 50, 100, 224, 500, 1000, 2000, 5000, 10000</dd>
+        <dt>Angka di halaman</dt>
+        <dd>Diambil dari keluaran program dan hitungan langsung atas berkas .feat</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Catatan</h2>
+      <p>
+        Penghitung di halaman ini menjalankan LCS di browser atas data fitur
+        yang sama dengan yang dibaca program C++, sehingga hasilnya bisa
+        dibandingkan langsung.
+      </p>
+    </div>
+  </div>
+  <hr class="colophon__rule">
+  <p>
+    Tugas Besar Analisis Kompleksitas Algoritma. Halaman statis, tanpa
+    pelacakan, tanpa dependensi selain font.
+  </p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var ACCOUNTS = null;
+  var BENCH = null;
+
+  function el(id) { return document.getElementById(id); }
+  function fmt(n, d) { return Number(n).toFixed(d === undefined ? 1 : d); }
+
+  /* ---------- LCS ---------- */
+
+  function lcsIter(a, b) {
+    var m = a.length, n = b.length;
+    if (!m || !n) return 0;
+    var prev = new Array(n + 1).fill(0);
+    var curr = new Array(n + 1).fill(0);
+    for (var i = 1; i <= m; i++) {
+      curr[0] = 0;
+      for (var j = 1; j <= n; j++) {
+        curr[j] = (a[i - 1] === b[j - 1])
+          ? prev[j - 1] + 1
+          : (prev[j] > curr[j - 1] ? prev[j] : curr[j - 1]);
+      }
+      for (var k = 0; k <= n; k++) prev[k] = curr[k];
+    }
+    return prev[n];
+  }
+
+  function lcsMemo(a, b) {
+    var m = a.length, n = b.length;
+    if (!m || !n) return 0;
+    var w = n + 1;
+    var memo = new Int32Array((m + 1) * w).fill(-1);
+    for (var i = 0; i <= m; i++) memo[i * w] = 0;
+    for (var j = 0; j <= n; j++) memo[j] = 0;
+    for (var r = 1; r <= m; r++) {
+      for (var c = 1; c <= n; c++) {
+        memo[r * w + c] = (a[r - 1] === b[c - 1])
+          ? memo[(r - 1) * w + (c - 1)] + 1
+          : Math.max(memo[(r - 1) * w + c], memo[r * w + (c - 1)]);
+      }
+    }
+    return memo[m * w + n];
+  }
+
+  function lcsNaif(a, b, budget) {
+    var steps = 0;
+    function go(m, n) {
+      if (steps >= budget) throw new Error("budget");
+      steps++;
+      if (!m || !n) return 0;
+      if (a[m - 1] === b[n - 1]) return 1 + go(m - 1, n - 1);
+      var up = go(m - 1, n);
+      var left = go(m, n - 1);
+      return up > left ? up : left;
+    }
+    try { return { len: go(a.length, b.length), steps: steps }; }
+    catch (e) { return { len: null, steps: steps }; }
+  }
+
+  function lcsTrace(a, b) {
+    var m = a.length, n = b.length;
+    if (!m || !n) return [];
+    var dp = [];
+    for (var i = 0; i <= m; i++) dp.push(new Int32Array(n + 1));
+    for (var r = 1; r <= m; r++) {
+      for (var c = 1; c <= n; c++) {
+        dp[r][c] = (a[r - 1] === b[c - 1])
+          ? dp[r - 1][c - 1] + 1
+          : Math.max(dp[r - 1][c], dp[r][c - 1]);
+      }
+    }
+    var out = [], i2 = m, j2 = n;
+    while (i2 > 0 && j2 > 0) {
+      if (a[i2 - 1] === b[j2 - 1]) { out.push(a[i2 - 1]); i2--; j2--; }
+      else if (dp[i2 - 1][j2] >= dp[i2][j2 - 1]) i2--;
+      else j2--;
+    }
+    return out.reverse();
+  }
+
+  function jaccard(a, b) {
+    var sa = new Set(a), sb = new Set(b), inter = 0;
+    sa.forEach(function (v) { if (sb.has(v)) inter++; });
+    var uni = sa.size + sb.size - inter;
+    return uni ? (inter / uni) * 100 : 0;
+  }
+
+  /* ---------- akun ---------- */
+
+  function findAccount(id) {
+    for (var i = 0; i < ACCOUNTS.accounts.length; i++) {
+      if (ACCOUNTS.accounts[i].id === id) return ACCOUNTS.accounts[i];
+    }
+    return null;
+  }
+
+  function fillSelect(sel, selected) {
+    sel.innerHTML = "";
+    ACCOUNTS.accounts.forEach(function (acc) {
+      var o = document.createElement("option");
+      o.value = String(acc.id);
+      o.textContent = "Akun " + acc.id + " — " + acc.active + " fitur aktif";
+      if (acc.id === selected) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+
+  function drawStrands(A, B, matches) {
+    var host = el("strands");
+    host.innerHTML = "";
+    var matchSet = new Set(matches);
+    var maxCells = Math.min(ACCOUNTS.dim, 224);
+    var setA = new Set(A.pos), setB = new Set(B.pos);
+
+    function row(cls, set, label, cap) {
+      var wrap = document.createElement("div");
+      var p = document.createElement("p");
+      p.className = "strands__label";
+      p.textContent = label + " — " + cap;
+      wrap.appendChild(p);
+      var line = document.createElement("div");
+      line.className = "strand";
+      line.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < maxCells; i++) {
+        var d = document.createElement("i");
+        d.className = "cell " + cls;
+        if (matchSet.has(i)) d.className += " cell--match";
+        else if (set.has(i)) d.className += " cell--on";
+        line.appendChild(d);
+      }
+      wrap.appendChild(line);
+      host.appendChild(wrap);
+    }
+
+    row("cell--a", setA, "Akun " + A.id, A.active + " fitur aktif");
+    row("cell--b", setB, "Akun " + B.id, B.active + " fitur aktif");
+  }
+
+  function showError(msg) {
+    var old = document.getElementById("tool-error");
+    if (old) old.remove();
+    var p = document.createElement("p");
+    p.className = "err";
+    p.id = "tool-error";
+    p.setAttribute("role", "alert");
+    p.textContent = msg;
+    var picker = el("picker");
+    if (picker) picker.appendChild(p);
+  }
+
+  function clearError() {
+    var old = document.getElementById("tool-error");
+    if (old) old.remove();
+  }
+
+  function run() {
+    clearError();
+    var idA = parseInt(el("akunA").value, 10);
+    var idB = parseInt(el("akunB").value, 10);
+    var thrRaw = el("threshold").value;
+    var thr = parseFloat(thrRaw);
+    var metode = el("metode").value;
+    var status = el("tool-status");
+
+    if (!isFinite(thr) || thr < 0 || thr > 100) {
+      showError("Ambang harus angka antara 0 dan 100. Nilai sekarang: " +
+        (thrRaw === "" ? "(kosong)" : thrRaw));
+      status.textContent = "ambang tidak valid";
+      return;
+    }
+
+    var A = findAccount(idA), B = findAccount(idB);
+    if (!A || !B) {
+      showError("Akun tidak ditemukan pada data yang dimuat.");
+      status.textContent = "akun tidak ditemukan";
+      return;
+    }
+
+    if (idA === idB) {
+      showError("Pilih dua akun berbeda. Akun yang dibandingkan dengan dirinya sendiri selalu 100% dan tidak memberi informasi.");
+      status.textContent = "akun sama";
+      return;
+    }
+
+    var t0 = performance.now();
+    var lcs = 0, skipped = false, steps = 0;
+
+    if (metode === "naif") {
+      var res = lcsNaif(A.pos, B.pos, 50000000);
+      steps = res.steps;
+      if (res.len === null) { skipped = true; lcs = 0; }
+      else lcs = res.len;
+    } else if (metode === "memo") {
+      lcs = lcsMemo(A.pos, B.pos);
+    } else {
+      lcs = lcsIter(A.pos, B.pos);
+    }
+
+    var ms = performance.now() - t0;
+    var total = A.active + B.active;
+    var sim = (total > 0 && !skipped) ? (2 * lcs / total) * 100 : 0;
+
+    el("result-empty").hidden = true;
+    el("result-body").hidden = false;
+
+    if (skipped) {
+      el("out-sim").textContent = "—";
+      el("out-verdict").textContent = "Dilewati";
+      el("out-verdict").className = "result__verdict verdict--normal";
+      status.textContent = "anggaran langkah habis setelah " + steps.toLocaleString("id-ID") + " langkah";
+    } else {
+      el("out-sim").textContent = fmt(sim, 1) + "%";
+      var isBot = sim >= thr;
+      el("out-verdict").textContent = isBot ? "Terindikasi mirip" : "Pola berbeda";
+      el("out-verdict").className = "result__verdict " + (isBot ? "verdict--bot" : "verdict--normal");
+      status.textContent = "selesai dalam " + fmt(ms, 2) + " ms";
+    }
+
+    el("out-a").textContent = "Akun " + A.id;
+    el("out-b").textContent = "Akun " + B.id;
+    el("out-lcs").textContent = skipped ? "—" : String(lcs);
+    el("out-active").textContent = A.active + " / " + B.active;
+    el("out-jac").textContent = skipped ? "—" : fmt(jaccard(A.pos, B.pos), 1) + "%";
+    el("out-time").textContent = fmt(ms, 3) + " ms";
+
+    drawStrands(A, B, skipped ? [] : lcsTrace(A.pos, B.pos));
+
+    try {
+      history.replaceState(null, "", "?a=" + A.id + "&b=" + B.id +
+        "&t=" + thr + "&m=" + metode + "#uji");
+    } catch (e) { /* file:// bisa menolak */ }
+  }
+
+  function randomPair() {
+    var n = ACCOUNTS.accounts.length;
+    var i = Math.floor(Math.random() * n), j = Math.floor(Math.random() * n);
+    if (n > 1) { while (j === i) j = Math.floor(Math.random() * n); }
+    el("akunA").value = String(ACCOUNTS.accounts[i].id);
+    el("akunB").value = String(ACCOUNTS.accounts[j].id);
+    run();
+  }
+
+  /* ---------- tabel + batang ---------- */
+
+  function renderBench() {
+    var tb = el("bench-body");
+    tb.innerHTML = "";
+    var maxW = 0;
+    BENCH.forEach(function (r) {
+      ["wI", "wR", "wM"].forEach(function (k) {
+        if (r[k] != null && r[k] > maxW) maxW = r[k];
+      });
+    });
+    if (!maxW) maxW = 1;
+
+    BENCH.forEach(function (r) {
+      var tr = document.createElement("tr");
+      function cell(text, cls) {
+        var td = document.createElement("td");
+        td.textContent = text;
+        if (cls) td.className = cls;
+        tr.appendChild(td);
+      }
+      var th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = String(r.N);
+      tr.appendChild(th);
+
+      cell(String(r.aA));
+      cell(String(r.aB));
+      cell(String(r.lcsI));
+      cell(fmt(r.wI, 4));
+      cell(r.wR == null ? "dilewati" : fmt(r.wR, 4), r.wR == null ? "na" : "");
+      cell(fmt(r.wM, 4));
+      tb.appendChild(tr);
+    });
+
+    var host = el("bars");
+    host.innerHTML = "";
+    BENCH.forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "bar";
+
+      var n = document.createElement("span");
+      n.className = "bar__n";
+      n.textContent = "N=" + r.N;
+      row.appendChild(n);
+
+      [["wI", "iter", "Iteratif"], ["wR", "rek", "Rekursif naif"], ["wM", "memo", "Memo"]]
+        .forEach(function (spec) {
+          var cell = document.createElement("div");
+          cell.className = "bar__cell";
+          var track = document.createElement("div");
+          track.className = "bar__track";
+          var fill = document.createElement("div");
+          var v = r[spec[0]];
+          fill.className = "bar__fill bar__fill--" + spec[1];
+          fill.style.width = (v == null) ? "0" :
+            Math.min(100, Math.sqrt(v / maxW) * 100).toFixed(1) + "%";
+          track.appendChild(fill);
+          cell.appendChild(track);
+          var lab = document.createElement("span");
+          lab.className = "bar__v";
+          lab.textContent = v == null ? "—" : fmt(v, 4);
+          cell.appendChild(lab);
+          cell.setAttribute("aria-label", spec[2] + " " +
+            (v == null ? "dilewati" : fmt(v, 4) + " milidetik") + " pada N " + r.N);
+          row.appendChild(cell);
+        });
+      host.appendChild(row);
+    });
+
+    var at224 = BENCH.filter(function (r) { return r.N === 224; })[0];
+    if (at224 && at224.wR != null && at224.wI > 0) {
+      el("ratio-note").textContent =
+        "sekitar " + Math.round(at224.wR / at224.wI) + " kali lebih lambat";
+    }
+  }
+
+  /* ---------- grafik SVG log-log ---------- */
+
+  function renderChart() {
+    var host = el("chart-host");
+    if (!host) return;
+    host.innerHTML = "";
+    var note = el("chart-loading");
+    if (note) note.remove();
+
+    var W = 760, H = 400;
+    var pad = { top: 20, right: 22, bottom: 48, left: 66 };
+    var iw = W - pad.left - pad.right;
+    var ih = H - pad.top - pad.bottom;
+
+    var series = [
+      { key: "wI", name: "Iteratif", color: "var(--moss)", shape: "circle" },
+      { key: "wR", name: "Rekursif naif", color: "var(--oxblood)", shape: "square" },
+      { key: "wM", name: "Rekursif memo", color: "var(--ink-2)", shape: "triangle" }
+    ];
+
+    var xs = [], ys = [];
+    BENCH.forEach(function (r) {
+      if (r.N > 0) xs.push(r.N);
+      series.forEach(function (s) {
+        if (r[s.key] != null && r[s.key] > 0) ys.push(r[s.key]);
+      });
+    });
+    if (!xs.length || !ys.length) return;
+
+    var xMin = Math.min.apply(null, xs), xMax = Math.max.apply(null, xs);
+    var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
+    yMin = Math.pow(10, Math.floor(Math.log10(yMin)));
+    yMax = Math.pow(10, Math.ceil(Math.log10(yMax)));
+
+    function lx(v) {
+      if (xMax === xMin) return pad.left + iw / 2;
+      return pad.left + (Math.log10(v) - Math.log10(xMin)) /
+        (Math.log10(xMax) - Math.log10(xMin)) * iw;
+    }
+    function ly(v) {
+      if (yMax === yMin) return pad.top + ih / 2;
+      return pad.top + ih - (Math.log10(v) - Math.log10(yMin)) /
+        (Math.log10(yMax) - Math.log10(yMin)) * ih;
+    }
+
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label",
+      "Grafik logaritmik running time tiga varian LCS terhadap N dari 1 sampai 10000. " +
+      "Iteratif dan memo naik landai dan berimpit, rekursif naif hanya sampai N 224 dan berada jauh di atas keduanya.");
+    svg.style.aspectRatio = W + " / " + H;
+
+    function add(tag, attrs, text) {
+      var e = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      if (text != null) e.textContent = text;
+      svg.appendChild(e);
+      return e;
+    }
+
+    /* grid + label sumbu Y per dekade */
+    var d0 = Math.log10(yMin), d1 = Math.log10(yMax);
+    for (var dec = Math.ceil(d0); dec <= d1 + 1e-9; dec++) {
+      var yv = Math.pow(10, dec);
+      var y = ly(yv);
+      add("line", { x1: pad.left, y1: y, x2: pad.left + iw, y2: y, "class": "chart__grid" });
+      add("text", { x: pad.left - 8, y: y + 3, "text-anchor": "end", "class": "chart__tick" },
+        yv >= 1 ? String(Math.round(yv)) : String(yv));
+    }
+
+    /* grid + label sumbu X */
+    xs.forEach(function (xv) {
+      var x = lx(xv);
+      add("line", { x1: x, y1: pad.top, x2: x, y2: pad.top + ih, "class": "chart__grid" });
+      add("text", { x: x, y: pad.top + ih + 16, "text-anchor": "middle", "class": "chart__tick" },
+        String(xv));
+    });
+
+    /* sumbu */
+    add("line", { x1: pad.left, y1: pad.top, x2: pad.left, y2: pad.top + ih, "class": "chart__axis" });
+    add("line", { x1: pad.left, y1: pad.top + ih, x2: pad.left + iw, y2: pad.top + ih, "class": "chart__axis" });
+
+    add("text", { x: pad.left, y: 12, "class": "chart__label" }, "waktu (ms, log)");
+    add("text", { x: pad.left + iw, y: H - 6, "text-anchor": "end", "class": "chart__label" }, "N (log)");
+
+    /* garis + penanda */
+    series.forEach(function (s) {
+      var pts = [];
+      BENCH.forEach(function (r) {
+        if (r[s.key] != null && r[s.key] > 0 && r.N > 0) {
+          pts.push([lx(r.N), ly(r[s.key])]);
+        }
+      });
+      if (!pts.length) return;
+
+      add("path", {
+        d: pts.map(function (p, i) {
+          return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+        }).join(" "),
+        "class": "chart__line",
+        stroke: s.color
+      });
+
+      pts.forEach(function (p) {
+        if (s.shape === "circle") {
+          add("circle", { cx: p[0], cy: p[1], r: 3.2, fill: s.color, "class": "chart__dot" });
+        } else if (s.shape === "square") {
+          add("rect", { x: p[0] - 3, y: p[1] - 3, width: 6, height: 6, fill: s.color, "class": "chart__dot" });
+        } else {
+          add("polygon", {
+            points: p[0] + "," + (p[1] - 3.8) + " " + (p[0] + 3.4) + "," + (p[1] + 2.8) +
+              " " + (p[0] - 3.4) + "," + (p[1] + 2.8),
+            fill: s.color, "class": "chart__dot"
+          });
+        }
+      });
+
+      if (s.key === "wR") {
+        var last = pts[pts.length - 1];
+        add("line", {
+          x1: last[0], y1: last[1], x2: last[0], y2: pad.top + ih,
+          stroke: s.color, "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0.45
+        });
+        add("text", {
+          x: last[0] - 6, y: last[1] - 9, "text-anchor": "end",
+          "class": "chart__tick", fill: s.color
+        }, "batas langkah");
+      }
+    });
+
+    host.appendChild(svg);
+  }
+
+  /* ---------- masthead + section spy ---------- */
+
+  function syncMasthead() {
+    var m = el("masthead");
+    if (!m) return;
+    document.documentElement.style.setProperty(
+      "--masthead-h", m.getBoundingClientRect().height + "px");
+  }
+
+  function initSectionSpy() {
+    if (!("IntersectionObserver" in window)) return;
+    var links = {};
+    document.querySelectorAll('.masthead nav a[href^="#"]').forEach(function (a) {
+      links[a.getAttribute("href").slice(1)] = a;
+    });
+    if (!Object.keys(links).length) return;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var a = links[en.target.id];
+        if (!a) return;
+        if (en.isIntersecting) {
+          Object.keys(links).forEach(function (k) { links[k].removeAttribute("aria-current"); });
+          a.setAttribute("aria-current", "true");
+        }
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    Object.keys(links).forEach(function (id) {
+      var s = document.getElementById(id);
+      if (s) obs.observe(s);
+    });
+  }
+
+  /* ---------- boot ---------- */
+
+  function boot() {
+    Promise.all([
+      fetch("accounts.json").then(function (r) {
+        if (!r.ok) throw new Error("accounts.json: HTTP " + r.status);
+        return r.json();
+      }),
+      fetch("bench.json").then(function (r) {
+        if (!r.ok) throw new Error("bench.json: HTTP " + r.status);
+        return r.json();
+      })
+    ]).then(function (res) {
+      ACCOUNTS = res[0];
+      BENCH = res[1];
+
+      var qs = new URLSearchParams(location.search);
+      var a = parseInt(qs.get("a"), 10);
+      var b = parseInt(qs.get("b"), 10);
+      var t = qs.get("t");
+      var m = qs.get("m");
+
+      fillSelect(el("akunA"), findAccount(a) ? a : 207);
+      fillSelect(el("akunB"), findAccount(b) ? b : 250);
+      if (t !== null && isFinite(parseFloat(t))) el("threshold").value = parseFloat(t);
+      if (m && ["iter", "memo", "naif"].indexOf(m) >= 0) el("metode").value = m;
+
+      renderBench();
+      renderChart();
+
+      el("picker").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        run();
+      });
+      el("pasangan-acak").addEventListener("click", randomPair);
+
+      el("tool-status").textContent = "siap";
+      if (qs.get("a") || qs.get("b")) run();
+    }).catch(function (err) {
+      showError("Data gagal dimuat (" + err.message +
+        "). Kalau halaman dibuka lewat file://, jalankan server lokal: python3 -m http.server");
+      var st = el("tool-status");
+      if (st) st.textContent = "data tidak termuat";
+    });
+
+    syncMasthead();
+    window.addEventListener("resize", syncMasthead);
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(syncMasthead).observe(el("masthead")); } catch (e) {}
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncMasthead).catch(function () {});
+    }
+    initSectionSpy();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

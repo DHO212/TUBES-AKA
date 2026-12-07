@@ -294,18 +294,6 @@
     });
   }
 
-  /* ---------- 11. Page transition in ---------- */
-
-  function pageIn() {
-    if (reduce) return;
-    document.documentElement.classList.add("is-entering");
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        document.documentElement.classList.remove("is-entering");
-      });
-    });
-  }
-
   /* ---------- expose untuk index.html ---------- */
 
   window.MercuryMotion = {
@@ -319,7 +307,6 @@
     syncNav: syncNav,
     initSectionSpy: initSectionSpy,
     initCardTilt: initCardTilt,
-    pageIn: pageIn,
     reduced: function () { return reduce; }
   };
 
@@ -331,7 +318,6 @@
   }
 
   function boot() {
-    pageIn();
     heroEntrance();
     initSectionSpy();
     initCardTilt();

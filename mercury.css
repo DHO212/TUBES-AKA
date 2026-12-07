@@ -1,3 +1,32 @@
+/* Font di-self-host. Google Fonts menambah dua request lintas-origin dan
+   dengan display=optional browser menahan contentful paint sampai keputusan
+   font selesai (terukur: first-paint 252ms tapi FCP 2900ms). File lokal
+   menghapus ketergantungan itu sepenuhnya.
+
+   Hanya subset latin yang diambil. Inter variabel 300-600 dalam satu file
+   48KB, JetBrains Mono 400/500 berbagi satu file 31KB. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ==========================================================================
    Mercury — TUBES AKA
    Alpine banking at blue hour. Dark only, desktop-first.
@@ -78,9 +107,9 @@ html {
   scroll-padding-block-start: calc(var(--nav-h) + 24px);
 }
 
-html.is-entering body {
-  opacity: 0;
-}
+/* Tidak ada page-transition yang menyembunyikan body. Mekanisme seperti
+   html.is-entering + body{opacity:0} membuat seluruh halaman tak terlihat
+   kalau skrip gagal atau tertunda, dan manfaat visualnya nol. */
 
 body {
   margin: 0;
@@ -99,12 +128,10 @@ body {
 
 body {
   opacity: 1;
-  transition: opacity 260ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  html.is-entering body { opacity: 1; }
 }
 
 /* ------------------------------------------------------------------ type */

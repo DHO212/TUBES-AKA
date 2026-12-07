@@ -622,7 +622,7 @@ pre code{font-size:inherit;overflow-wrap:normal}
 }
 @media print{
   :root{--paper:#fff;--paper-2:#fff;--paper-3:#fff}
-  .masthead,.skip,.tool,.progress{display:none}
+  .masthead,.skip,.tool,.progress{display:none!important}
   body{font-size:10.5pt;color:#000;line-height:1.5}
   a{color:#000;text-decoration:underline}
   a[href^="http"]::after{content:" (" attr(href) ")";font-size:7.5pt;word-break:break-all}
@@ -1155,11 +1155,11 @@ pre code{font-size:inherit;overflow-wrap:normal}
         <div class="picker__row">
           <div class="field">
             <label for="akunA">Akun A</label>
-            <select id="akunA" name="akunA"></select>
+            <select id="akunA" name="akunA"><option value="">Memuat akun…</option></select>
           </div>
           <div class="field">
             <label for="akunB">Akun B</label>
-            <select id="akunB" name="akunB"></select>
+            <select id="akunB" name="akunB"><option value="">Memuat akun…</option></select>
           </div>
           <button class="btn" type="submit">Hitung</button>
         </div>
@@ -1669,9 +1669,12 @@ pre code{font-size:inherit;overflow-wrap:normal}
     return null;
   }
 
+  /* 347 akun x 2 select = 694 <option>. Itu sepertiga DOM halaman dan
+     menaikkan total blocking time di ponsel, padahal alat ini berada jauh
+     di bawah lipatan. Jadi pengisian ditunda sampai alatnya mendekat. */
+  var pickerReady = false;
+
   function fillSelect(sel, selected) {
-    /* 347 option yang di-append satu per satu memicu 347 kali recalc layout;
-       fragment membuatnya satu operasi. Terukur: TBT mobile 340ms -> jauh lebih kecil. */
     var frag = document.createDocumentFragment();
     ACCOUNTS.accounts.forEach(function (acc) {
       var o = document.createElement("option");
@@ -1682,6 +1685,15 @@ pre code{font-size:inherit;overflow-wrap:normal}
     });
     sel.textContent = "";
     sel.appendChild(frag);
+  }
+
+  function initPicker(defaultA, defaultB) {
+    if (pickerReady) return;
+    pickerReady = true;
+    fillSelect(el("akunA"), defaultA);
+    fillSelect(el("akunB"), defaultB);
+    el("pasangan-acak").addEventListener("click", randomPair);
+    el("tool-status").textContent = "siap";
   }
 
   function drawStrands(A, B, matches) {
@@ -1745,6 +1757,13 @@ pre code{font-size:inherit;overflow-wrap:normal}
       showError("Ambang harus angka antara 0 dan 100. Nilai sekarang: " +
         (thrRaw === "" ? "(kosong)" : thrRaw));
       status.textContent = "ambang tidak valid";
+      return;
+    }
+
+    if (!isFinite(idA) || !isFinite(idB)) {
+      if (!pickerReady) initPicker(207, 250);
+      showError("Daftar akun belum siap. Pilih akun lalu tekan Hitung lagi.");
+      status.textContent = "daftar akun belum siap";
       return;
     }
 
@@ -2212,6 +2231,60 @@ pre code{font-size:inherit;overflow-wrap:normal}
     });
   }
 
+  /* ---------- picker dimuat saat mendekat ---------- */
+
+  function lazyPicker(a, b) {
+    var dA = findAccount(a) ? a : 207;
+    var dB = findAccount(b) ? b : 250;
+    var tool = document.querySelector(".tool");
+
+    function ready() { initPicker(dA, dB); }
+
+    if (!tool || !("IntersectionObserver" in window)) { ready(); return; }
+
+    var obs = null;
+    if ("IntersectionObserver" in window) {
+      obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          done();
+        });
+      }, { rootMargin: "600px 0px" });
+      obs.observe(tool);
+    }
+
+    /* Jaring pengaman berlapis. IntersectionObserver tidak selalu menyala
+       pada mesin uji headless dan pada beberapa peramban ponsel lama, jadi
+       kedekatan juga diperiksa dari event scroll. */
+    function near() {
+      var r = tool.getBoundingClientRect();
+      return r.top < window.innerHeight + 600 && r.bottom > -600;
+    }
+
+    var passed = false;
+    function done() {
+      if (passed) return;
+      passed = true;
+      if (obs) obs.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      ready();
+    }
+
+    function onScroll() { if (near()) done(); }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    /* jaring pengaman terakhir: siapa pun yang langsung fokus tetap dapat opsi */
+    ["akunA", "akunB", "pasangan-acak"].forEach(function (id) {
+      var s = el(id);
+      if (s) s.addEventListener("focus", done, { once: true });
+    });
+
+    if (near()) done();
+  }
+
   /* ---------- boot ---------- */
 
   function boot() {
@@ -2245,8 +2318,6 @@ pre code{font-size:inherit;overflow-wrap:normal}
       var t = qs.get("t");
       var m = qs.get("m");
 
-      fillSelect(el("akunA"), findAccount(a) ? a : 207);
-      fillSelect(el("akunB"), findAccount(b) ? b : 250);
       if (t !== null && isFinite(parseFloat(t))) el("threshold").value = parseFloat(t);
       if (m && ["iter", "memo", "naif"].indexOf(m) >= 0) el("algo").value = m;
 
@@ -2258,11 +2329,15 @@ pre code{font-size:inherit;overflow-wrap:normal}
         ev.preventDefault();
         run();
       });
-      el("pasangan-acak").addEventListener("click", randomPair);
 
-      el("tool-status").textContent = "siap";
-      if (qs.get("a") || qs.get("b")) run();
+      /* kalau URL membawa pasangan, alat harus siap sebelum dihitung */
+      var hasPair = qs.get("a") || qs.get("b");
+      if (hasPair) {
+        initPicker(findAccount(a) ? a : 207, findAccount(b) ? b : 250);
+        run();
+      }
 
+      lazyPicker(a, b);
       verify();
     }).catch(function (err) {
       showError("Data gagal dimuat (" + err.message +

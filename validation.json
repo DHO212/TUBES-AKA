@@ -1,0 +1,138 @@
+{
+  "sumber": "facebook/0.feat (SNAP Facebook ego-network)",
+  "ego": "0",
+  "dim": 224,
+  "totalAkun": 347,
+  "akunDisapu": 20,
+  "pasanganDisapu": 190,
+  "akunDisapuIds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "rataAktif": 9.56,
+  "maksAktif": 32,
+  "minAktif": 1,
+  "ambangSapuan": 80,
+  "sapuan": [
+    {
+      "representasi": "mentah",
+      "N": 10,
+      "min": 90.0,
+      "median": 90.0,
+      "maks": 100.0,
+      "lolos": 190,
+      "total": 190
+    },
+    {
+      "representasi": "mentah",
+      "N": 100,
+      "min": 89.0,
+      "median": 95.0,
+      "maks": 100.0,
+      "lolos": 190,
+      "total": 190
+    },
+    {
+      "representasi": "mentah",
+      "N": 224,
+      "min": 93.3,
+      "median": 96.4,
+      "maks": 100.0,
+      "lolos": 190,
+      "total": 190
+    },
+    {
+      "representasi": "aktif",
+      "N": 10,
+      "min": 0.0,
+      "median": 0.0,
+      "maks": 100.0,
+      "lolos": 2,
+      "total": 190
+    },
+    {
+      "representasi": "aktif",
+      "N": 100,
+      "min": 0.0,
+      "median": 30.8,
+      "maks": 100.0,
+      "lolos": 5,
+      "total": 190
+    },
+    {
+      "representasi": "aktif",
+      "N": 224,
+      "min": 0.0,
+      "median": 33.3,
+      "maks": 100.0,
+      "lolos": 2,
+      "total": 190
+    }
+  ],
+  "contoh": [
+    {
+      "a": 207,
+      "b": 250,
+      "aktifA": 10,
+      "aktifB": 10,
+      "lcs": 8,
+      "kemiripan": 80.0,
+      "jaccard": 66.7
+    },
+    {
+      "a": 236,
+      "b": 271,
+      "aktifA": 22,
+      "aktifB": 24,
+      "lcs": 14,
+      "kemiripan": 60.9,
+      "jaccard": 43.8
+    },
+    {
+      "a": 152,
+      "b": 346,
+      "aktifA": 21,
+      "aktifB": 20,
+      "lcs": 12,
+      "kemiripan": 58.5,
+      "jaccard": 41.4
+    },
+    {
+      "a": 5,
+      "b": 9,
+      "aktifA": 7,
+      "aktifB": 2,
+      "lcs": 2,
+      "kemiripan": 44.4,
+      "jaccard": 28.6
+    },
+    {
+      "a": 278,
+      "b": 331,
+      "aktifA": 10,
+      "aktifB": 20,
+      "lcs": 0,
+      "kemiripan": 0.0,
+      "jaccard": 0.0
+    }
+  ],
+  "catatan": "Dihitung ulang oleh generate_validation.py dari berkas .feat, bukan angka ketik tangan."
+}

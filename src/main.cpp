@@ -204,7 +204,7 @@ void menuBenchmark(const string &egoId, int idA, int idB, double threshold) {
     int jumlah = 0;
 
     cout << "\nPilih variasi input size:" << endl;
-    cout << "  1. Preset (5, 10, 20, 50, 100, 224, 500, 1000, 2000)" << endl;
+    cout << "  1. Preset (1, 10, 20, 50, 100, 224, 500, 1000, 2000, 5000, 10000)" << endl;
     cout << "  2. Input manual" << endl;
     cout << "Pilihan (1/2): ";
 
@@ -214,8 +214,8 @@ void menuBenchmark(const string &egoId, int idA, int idB, double threshold) {
     }
 
     if (mode == 1) {
-        int preset[9] = {5, 10, 20, 50, 100, 224, 500, 1000, 2000};
-        jumlah = 9;
+        int preset[11] = {1, 10, 20, 50, 100, 224, 500, 1000, 2000, 5000, 10000};
+        jumlah = 11;
         for (int i = 0; i < jumlah; i++) {
             ukuran[i] = preset[i];
         }

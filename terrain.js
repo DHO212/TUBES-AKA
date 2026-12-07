@@ -280,11 +280,18 @@
       if (!reduce) start();
     };
 
-    if (window.requestIdleCallback) {
-      window.requestIdleCallback(build, { timeout: 1200 });
-    } else {
-      window.setTimeout(build, 200);
+    /* Tunggu sampai halaman selesai dimuat DAN pengguna sudah melihat
+       hero-nya. Poster WebP sudah menjadi latar sejak paint pertama, jadi
+       canvas boleh menyusul tanpa mengurangi apa pun yang terlihat. */
+    function later() {
+      if (window.requestIdleCallback) {
+        window.requestIdleCallback(build, { timeout: 2000 });
+      } else {
+        window.setTimeout(build, 600);
+      }
     }
+    if (document.readyState === "complete") window.setTimeout(later, 400);
+    else window.addEventListener("load", function () { window.setTimeout(later, 400); }, { once: true });
 
     if (!reduce) {
       window.addEventListener("resize", function () {

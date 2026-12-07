@@ -1135,19 +1135,20 @@ tfoot td {
 /* Keadaan dasar: terlihat penuh. Animasi hanya memperhalus, tidak pernah
    menjadi satu-satunya jalan menuju terlihat. animation-fill-mode: both
    membuat keadaan akhir menempel permanen walau frame dibekukan. */
+/* Judul h1 sengaja TIDAK dianimasikan opacity: LCP diukur saat teks
+   pertama kali terlihat, jadi menganimasikannya menunda LCP dari ~1,6s
+   menjadi ~4s. Elemen pendukung di bawahnya tetap masuk berurutan. */
 @media (prefers-reduced-motion: no-preference) {
   html.motion-ready .hero [data-enter] {
     animation: heroIn 320ms var(--ease-out) both;
   }
-  html.motion-ready .hero [data-enter]:nth-child(1) { animation-delay: 60ms; }
-  html.motion-ready .hero [data-enter]:nth-child(2) { animation-delay: 160ms; }
-  html.motion-ready .hero [data-enter]:nth-child(3) { animation-delay: 260ms; }
-  html.motion-ready .hero [data-enter]:nth-child(4) { animation-delay: 360ms; }
-  html.motion-ready .hero [data-enter]:nth-child(5) { animation-delay: 460ms; }
+  html.motion-ready .hero [data-enter]:nth-of-type(1) { animation-delay: 40ms; }
+  html.motion-ready .hero [data-enter]:nth-of-type(2) { animation-delay: 120ms; }
+  html.motion-ready .hero [data-enter]:nth-of-type(3) { animation-delay: 200ms; }
 
   @keyframes heroIn {
-    from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
-    to   { opacity: 1; transform: translateY(0);   filter: blur(0); }
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 }
 

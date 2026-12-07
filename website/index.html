@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deteksi Kemiripan Pola Perilaku Akun dengan LCS — Tugas Besar AKA</title>
+<meta name="description" content="Laporan tugas besar Analisis Kompleksitas Algoritma: deteksi kemiripan pola perilaku akun pada dataset SNAP Facebook ego-network memakai Longest Common Subsequence, membandingkan varian iteratif, rekursif naif, dan rekursif memo beserta pengukuran running time N=1 sampai 10.000.">
+<meta name="author" content="Opra Ridho Illahi">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#171721">
+<link rel="canonical" href="https://dho212.github.io/TUBES-AKA/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Deteksi Kemiripan Pola Perilaku Akun dengan LCS — Tugas Besar AKA">
+<meta property="og:description" content="Tiga varian LCS diukur pada dataset SNAP Facebook ego-network, dari N=1 sampai N=10.000.">
+<meta property="og:url" content="https://dho212.github.io/TUBES-AKA/">
+<meta property="og:image" content="https://dho212.github.io/TUBES-AKA/assets/og-terrain.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<noscript></noscript>
+
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/terrain-mark.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="assets/terrain-mark.png">
+
+<link rel="preload" as="image" type="image/webp" href="assets/terrain-hero-1600.webp" imagesrcset="assets/terrain-hero@1x.webp 1200w, assets/terrain-hero-1600.webp 1600w" imagesizes="100vw">
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Deteksi Kemiripan Pola Perilaku Akun Menggunakan Longest Common Subsequence pada Dataset Jejaring Sosial","inLanguage":"id","about":["Longest Common Subsequence","Analisis Kompleksitas Algoritma","Deteksi Bot"],"isPartOf":{"@type":"Course","name":"Analisis Kompleksitas Algoritma"},"author":{"@type":"Person","name":"Opra Ridho Illahi"},"url":"https://dho212.github.io/TUBES-AKA/"}
+</script>
+
+<style>@font-face{font-family:Inter;font-style:normal;font-weight:300 600;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:JetBrains Mono;font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}:root{--onyx: #171721;--graphite: #1e1e2a;--obsidian: #272735;--slate: #9696a4;--mist: #e2e3ed;--ash: #c3c3cc;--ivory: #ededf3;--cobalt: #5266eb;--cobalt-dim: #3f4fc4;--white: #ffffff;--font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;--text-caption: 12px;--text-body-sm: 14px;--text-body: 16px;--text-body-lg: 18px;--text-subheading: 21px;--text-heading-sm: 28px;--text-heading: 32px;--text-heading-lg: 42px;--text-display: 65px;--text-mega: 92px;--s-4: 4px;--s-8: 8px;--s-12: 12px;--s-16: 16px;--s-20: 20px;--s-24: 24px;--s-32: 32px;--s-40: 40px;--s-56: 56px;--s-72: 72px;--s-112: 112px;--s-128: 128px;--page: 1200px;--section-gap: 72px;--card-pad: 32px;--r-default: 4px;--r-card: 12px;--r-input: 32px;--r-btn: 32px;--r-nav: 40px;--ease-out: cubic-bezier(.23, 1, .32, 1);--ease-in-out: cubic-bezier(.77, 0, .175, 1);--dur-fast: .15s;--dur-ui: .22s;--dur-enter: .3s;--dur-panel: .42s;--nav-h: 72px}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-block-start:calc(var(--nav-h) + 24px)}body{margin:0;background:var(--onyx);color:var(--ivory);font-family:var(--font-ui);font-size:var(--text-body);font-weight:400;line-height:1.5;letter-spacing:0;font-feature-settings:"cv11" 1,"ss01" 1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}body{opacity:1}@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}h1,h2,h3,h4{margin:0;font-family:var(--font-display);font-weight:480;color:var(--ivory);text-wrap:balance;overflow-wrap:break-word;hyphens:auto}h1{font-size:var(--text-display);line-height:1.1;letter-spacing:.01em}h2{font-size:var(--text-heading-lg);line-height:1.15;letter-spacing:.01em}h3{font-size:var(--text-heading-sm);line-height:1.2;letter-spacing:.015em}h4{font-size:var(--text-subheading);line-height:1.35;font-weight:420;letter-spacing:.01em}p{margin:0 0 1em}p:last-child{margin-block-end:0}a{color:var(--ivory);text-decoration-color:var(--slate);text-decoration-thickness:1px;text-underline-offset:3px;transition:color var(--dur-fast) ease,text-decoration-color var(--dur-fast) ease}a:hover{color:var(--cobalt);text-decoration-color:var(--cobalt)}code,pre,.mono{font-family:var(--font-mono);font-size:.86em;font-variant-ligatures:none;font-feature-settings:"tnum" 1}code{background:var(--obsidian);color:var(--ivory);padding:2px 6px;border-radius:var(--r-default);overflow-wrap:anywhere}strong,b{font-weight:480;color:var(--ivory)}em{font-style:italic;color:var(--ash)}sup{font-size:.66em;line-height:0}::selection{background:var(--cobalt);color:var(--white)}.skip{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;background:var(--cobalt);color:var(--white);padding:12px 20px;border-radius:var(--r-btn);font-size:var(--text-body-sm);z-index:999}.skip:focus{width:auto;height:auto;overflow:visible;clip-path:none;top:16px;left:16px}:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px;border-radius:2px}.topbar{position:fixed;inset-block-start:0;inset-inline:0;z-index:90;height:var(--nav-h);display:flex;align-items:center;transition:background-color var(--dur-ui) ease,backdrop-filter var(--dur-ui) ease,border-color var(--dur-ui) ease;border-block-end:1px solid transparent}.topbar.is-stuck{background:#171721b8;backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);border-block-end-color:#e2e3ed1a}.topbar__in{width:100%;max-width:var(--page);margin-inline:auto;padding-inline:var(--s-32);display:flex;align-items:center;gap:var(--s-32)}.brand{display:inline-flex;align-items:center;gap:10px;font-size:var(--text-body);font-weight:480;letter-spacing:.02em;color:var(--ivory);text-decoration:none;flex:0 0 auto}.brand:hover{color:var(--ivory)}.brand__mark{width:26px;height:26px;display:block;flex:0 0 auto}.topbar nav{display:flex;align-items:center;gap:var(--s-4);margin-inline-start:auto}.nav-pill{display:inline-flex;align-items:center;height:36px;padding-inline:var(--s-20);border-radius:var(--r-nav);color:var(--ivory);text-decoration:none;font-size:var(--text-body-sm);font-weight:400;letter-spacing:.005em;transition:background-color var(--dur-fast) ease,color var(--dur-fast) ease;white-space:nowrap}.nav-pill:hover,.nav-pill[aria-current=true]{background:var(--obsidian);color:var(--ivory)}.topbar__actions{display:flex;align-items:center;gap:var(--s-12);flex:0 0 auto}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding-inline:var(--s-24);border-radius:var(--r-btn);font-family:var(--font-ui);font-size:var(--text-body);font-weight:400;letter-spacing:.005em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background-color var(--dur-fast) ease,border-color var(--dur-fast) ease,color var(--dur-fast) ease,transform var(--dur-fast) var(--ease-out);white-space:nowrap}.btn--primary{background:var(--cobalt);color:var(--white)}.btn--primary:hover{background:var(--cobalt-dim);color:var(--white)}.btn--ghost{background:transparent;border-color:var(--ivory);color:var(--ivory)}.btn--ghost:hover{background:#ededf314;color:var(--ivory);border-color:var(--ivory)}.btn--quiet{background:var(--obsidian);color:var(--ivory);border-color:transparent}.btn--quiet:hover{background:#313144;color:var(--ivory)}.btn:not(:disabled):active{transform:scale(.96)}.btn:disabled{opacity:.4;cursor:not-allowed}@media (prefers-reduced-motion: reduce){.btn:not(:disabled):active{transform:none}}.wrap{width:100%;max-width:var(--page);margin-inline:auto;padding-inline:var(--s-32)}.section{padding-block:var(--section-gap);position:relative}.section+.section{border-block-start:1px solid rgba(112,112,125,.16)}.section__head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--s-24);margin-block-end:var(--s-40)}.section__num{font-family:var(--font-mono);font-size:var(--text-caption);letter-spacing:.12em;text-transform:uppercase;color:var(--slate);white-space:nowrap;font-variant-numeric:tabular-nums}.lede{font-size:var(--text-body-lg);line-height:1.5;color:var(--ash);max-width:62ch;margin:0 0 var(--s-32)}.prose{max-width:68ch}.prose p{color:var(--ash)}.prose h3{margin-block:var(--s-40) var(--s-12);color:var(--ivory)}.prose h3:first-child{margin-block-start:0}.prose h4{font-family:var(--font-mono);font-size:var(--text-caption);letter-spacing:.1em;text-transform:uppercase;color:var(--slate);font-weight:400;margin-block:var(--s-24) var(--s-8)}.prose ul,.prose ol{margin:0 0 1em;padding-inline-start:20px;color:var(--ash)}.prose li{margin-block-end:8px}.prose li::marker{color:var(--slate)}.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding-block:calc(var(--nav-h) + var(--s-72)) var(--s-72);overflow:hidden;isolation:isolate}.hero__canvas{position:absolute;inset:0;z-index:-2;width:100%;height:100%;display:block}.hero picture{position:absolute;inset:0;z-index:-2;display:block}.hero__poster{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:.9}.hero__veil{position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 50% 8%,rgba(82,102,235,.1),transparent 58%),linear-gradient(180deg,rgba(23,23,33,.72) 0%,rgba(23,23,33,.34) 34%,rgba(23,23,33,.86) 82%,var(--onyx) 100%);pointer-events:none}.hero__in{position:relative;width:100%;max-width:var(--page);margin-inline:auto;padding-inline:var(--s-32);display:grid;gap:var(--s-32)}.hero__eyebrow{font-family:var(--font-mono);font-size:var(--text-caption);letter-spacing:.16em;text-transform:uppercase;color:var(--cobalt);margin:0;display:inline-flex;align-items:center;gap:10px}.hero__eyebrow:before{content:"";width:28px;height:1px;background:var(--cobalt);display:block}.hero h1{font-size:clamp(48px,6.2vw,var(--text-mega));line-height:1.04;letter-spacing:.005em;max-width:30ch}.hero__sub{font-size:var(--text-body-lg);line-height:1.55;color:var(--ash);max-width:58ch;margin:0}.hero__cta{display:flex;flex-wrap:wrap;gap:var(--s-12);align-items:center}.hero__meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-24);margin:var(--s-16) 0 0;padding-block-start:var(--s-24);border-block-start:1px solid rgba(112,112,125,.28)}.hero__meta dt{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);margin-block-end:6px}.hero__meta dd{margin:0;font-size:var(--text-body-sm);color:var(--ivory);font-variant-numeric:tabular-nums}.card{background:var(--graphite);border-radius:var(--r-card);padding:var(--card-pad);position:relative;transition:transform var(--dur-ui) var(--ease-out),background-color var(--dur-ui) ease;will-change:transform}.card h3{margin-block-end:var(--s-12)}.card p{color:var(--ash);font-size:var(--text-body);margin:0}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-24)}.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-24)}.grid-2--split{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--s-56);align-items:start}.stepped{counter-reset:step;list-style:none;margin:0;padding:0}.stepped>li{counter-increment:step;display:grid;grid-template-columns:48px minmax(0,1fr);gap:var(--s-20);padding-block:var(--s-24);border-block-start:1px solid rgba(112,112,125,.16)}.stepped>li:first-child{border-block-start:0;padding-block-start:0}.stepped>li:before{content:counter(step,decimal-leading-zero);font-family:var(--font-mono);font-size:var(--text-body-sm);color:var(--cobalt);font-variant-numeric:tabular-nums;padding-block-start:2px}.stepped h3,.stepped .step__t{margin:0 0 6px;font-size:var(--text-body-lg);font-weight:480;line-height:1.35;letter-spacing:0}.stepped p{margin:0;color:var(--ash);font-size:var(--text-body-sm);line-height:1.55}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#70707d29;border-radius:var(--r-card);overflow:hidden}.stat{background:var(--graphite);padding:var(--s-32) var(--s-24)}.stat__n{display:block;font-family:var(--font-display);font-size:var(--text-heading-lg);font-weight:480;line-height:1.05;letter-spacing:.01em;color:var(--ivory);font-variant-numeric:tabular-nums;min-height:1.05em}.stat__l{display:block;margin-block-start:var(--s-12);font-size:var(--text-body-sm);line-height:1.45;color:var(--ash);max-width:26ch}.stat--accent .stat__n{color:#8d9bff}.tablewrap{overflow-x:auto;background:var(--graphite);border-radius:var(--r-card);padding:var(--s-8) var(--s-8) var(--s-4);-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums}caption{caption-side:top;text-align:start;padding:var(--s-16) var(--s-16) var(--s-12);font-family:var(--font-ui);font-size:var(--text-body-sm);color:var(--ash);line-height:1.5;border-block-end:1px solid rgba(112,112,125,.16)}th,td{padding:10px 14px;text-align:right;white-space:nowrap}thead th{font-weight:400;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);border-block-end:1px solid rgba(112,112,125,.24)}tbody th{text-align:left;font-weight:400;color:var(--ivory)}tbody tr+tr td,tbody tr+tr th{border-block-start:1px solid rgba(112,112,125,.1)}tbody tr{transition:background-color var(--dur-fast) ease}tbody tr:hover{background:#5266eb0f}td.na{color:#a2a2b0}td.hot{color:#8d9bff}tfoot td{border-block-start:1px solid rgba(112,112,125,.24);font-family:var(--font-ui);font-size:13px;text-align:start;white-space:normal;color:var(--slate);line-height:1.5;padding-block:var(--s-12)}.bars{display:grid;gap:0;background:var(--graphite);border-radius:var(--r-card);padding:var(--s-24) var(--s-24) var(--s-16);margin-block-start:var(--s-24)}.bar{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:var(--s-16);align-items:center;padding-block:8px;font-family:var(--font-mono);font-size:11px;font-variant-numeric:tabular-nums}.bar__n{color:var(--ivory)}.bar__track{position:relative;height:8px;background:var(--obsidian);border-radius:4px;overflow:hidden}.bar__fill{position:absolute;inset:0;transform-origin:left center;border-radius:4px;transform:scaleX(1)}.bar__fill--iter{background:var(--cobalt)}.bar__fill--rek{background:#8a6ad4}.bar__fill--memo{background:var(--ivory);opacity:.55}.bar__v{color:var(--slate);font-size:10px}.legend{display:flex;flex-wrap:wrap;gap:var(--s-8) var(--s-24);font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-block:var(--s-24) var(--s-8)}.legend span{display:inline-flex;align-items:center;gap:8px}.legend i{width:12px;height:3px;border-radius:2px;display:inline-block}.chart{margin:var(--s-32) 0 0;background:var(--graphite);border-radius:var(--r-card);padding:var(--s-24)}.chart__cap{font-size:var(--text-body-sm);color:var(--ash);line-height:1.5;margin:0 0 var(--s-16)}.chart svg{display:block;width:100%;height:auto}.chart__axis{stroke:#70707d66;stroke-width:1}.chart__grid{stroke:#70707d24;stroke-width:1}.chart__tick{font-family:var(--font-mono);font-size:10px;fill:var(--slate)}.chart__label{font-family:var(--font-mono);font-size:10px;fill:var(--slate);letter-spacing:.1em;text-transform:uppercase}.chart__line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chart__dot{stroke:var(--graphite);stroke-width:2}.chart__note{font-family:var(--font-mono);font-size:11px;line-height:1.65;color:var(--slate);margin:var(--s-16) 0 0;padding-block-start:var(--s-16);border-block-start:1px solid rgba(112,112,125,.16)}.tool{background:var(--graphite);border-radius:var(--r-card);padding:var(--s-32);margin-block:var(--s-32)}.tool__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-12) var(--s-24);margin-block-end:var(--s-24);padding-block-end:var(--s-16);border-block-end:1px solid rgba(112,112,125,.16);font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}.tool__head b{color:var(--ivory);font-weight:400}.picker{display:grid;gap:var(--s-16);margin:0 0 var(--s-24)}.picker__row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:var(--s-12);align-items:end}.field{display:grid;gap:6px;min-width:0}.field label{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}.field select,.field input{font-family:var(--font-ui);font-size:var(--text-body);height:48px;padding-inline:var(--s-20);border-radius:var(--r-input);border:1px solid var(--mist);background:transparent;color:var(--ivory);width:100%;min-width:0;transition:border-color var(--dur-fast) ease,background-color var(--dur-fast) ease;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23c3c3cc' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 20px center;padding-inline-end:44px}.field input{background-image:none;padding-inline-end:var(--s-20)}.field select:hover,.field input:hover{border-color:var(--ivory)}.field select:focus,.field input:focus{outline:none;border-color:var(--cobalt);background-color:#5266eb0f}.field option{background:var(--graphite);color:var(--ivory)}.result{padding-block-start:var(--s-24);border-block-start:1px solid rgba(112,112,125,.16)}.result__empty{color:var(--slate);font-size:var(--text-body-sm);margin:0}.result__top{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-16);margin-block-end:var(--s-24)}.result__sim{font-family:var(--font-display);font-size:56px;font-weight:480;line-height:1;letter-spacing:.005em;color:#8d9bff;font-variant-numeric:tabular-nums}.result__verdict{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border-radius:var(--r-btn);border:1px solid currentColor;max-width:100%;overflow-wrap:anywhere}.verdict--bot{color:var(--cobalt)}.verdict--normal{color:var(--ash)}.result__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s-20);margin:0}.result__grid div{min-width:0}.result__grid dt{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);margin-block-end:4px}.result__grid span.v{font-family:var(--font-mono);font-size:var(--text-body-sm);color:var(--ivory);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.strands{margin-block-start:var(--s-24)}.strand__label{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);margin:0 0 6px}.strand{display:flex;flex-wrap:wrap;gap:2px;margin-block-end:8px}.cell{width:7px;height:7px;border-radius:1px;background:#70707d2e;flex:0 0 auto}.cell--a{background:var(--slate)}.cell--b{background:#ededf36b}.cell--match{background:var(--cobalt)}.hint{font-family:var(--font-mono);font-size:11px;line-height:1.6;color:var(--slate);margin:var(--s-16) 0 0}.err{font-family:var(--font-mono);font-size:12px;color:#ff8f8f;border-inline-start:2px solid #ff8f8f;padding-inline-start:12px;margin:var(--s-12) 0 0}.skel{display:grid;gap:10px}.skel__row{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:var(--s-16);height:26px}.skel__box{border-radius:4px;background:var(--obsidian)}.skel__note{font-family:var(--font-mono);font-size:11px;color:var(--slate);margin:var(--s-12) 0 0}@media (prefers-reduced-motion: no-preference){.skel__box{animation:skelPulse 1.5s ease-in-out infinite}@keyframes skelPulse{0%,to{opacity:1}50%{opacity:.4}}}.verify{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-8) var(--s-16);background:#5266eb12;border:1px solid rgba(82,102,235,.28);border-radius:var(--r-card);padding:var(--s-16) var(--s-24);font-family:var(--font-mono);font-size:12px;line-height:1.6;color:var(--ash);margin-block:var(--s-24)}.verify b{color:#8d9bff;font-weight:400}.verify[data-state=fail]{background:#ff8f8f12;border-color:#ff8f8f4d}.verify[data-state=fail] b{color:#ff8f8f}.findings{list-style:none;margin:0;padding:0;counter-reset:f}.findings li{counter-increment:f;display:grid;grid-template-columns:56px minmax(0,1fr);gap:var(--s-24);padding-block:var(--s-24);border-block-start:1px solid rgba(112,112,125,.16)}.findings li:first-child{border-block-start:0}.findings li:before{content:counter(f,decimal-leading-zero);font-family:var(--font-mono);font-size:var(--text-body-sm);color:var(--cobalt);font-variant-numeric:tabular-nums}.findings h3{font-size:var(--text-body-lg);font-weight:480;margin:0 0 8px}.findings p{margin:0;color:var(--ash);font-size:var(--text-body-sm);line-height:1.6}.findings .was{display:inline-block;margin-block-start:10px;font-family:var(--font-mono);font-size:11px;color:var(--slate);border:1px solid rgba(112,112,125,.3);border-radius:var(--r-btn);padding:4px 12px;overflow-wrap:anywhere}.findings .was b{color:#ff8f8f;font-weight:400}.pull{margin:var(--s-40) 0;padding:var(--s-32) var(--s-40);background:var(--graphite);border-radius:var(--r-card);border-inline-start:2px solid var(--cobalt)}.pull p{margin:0;font-size:var(--text-subheading);line-height:1.45;color:var(--ivory);font-weight:420}.pull cite{display:block;margin-block-start:var(--s-16);font-family:var(--font-mono);font-size:11px;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}.footer{padding-block:var(--s-72) var(--s-40);border-block-start:1px solid rgba(112,112,125,.16)}.footer__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-40);margin-block-end:var(--s-40)}.footer h3,.footer .foot__t{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);font-weight:400;margin:0 0 var(--s-16);line-height:1.5}.footer dl{margin:0}.footer dt{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-block-start:var(--s-12)}.footer dt:first-child{margin-block-start:0}.footer dd{margin:2px 0 0;font-size:var(--text-body-sm);color:var(--ash);overflow-wrap:anywhere}.footer p{color:var(--slate);font-size:var(--text-body-sm);line-height:1.65;max-width:60ch}.footer__rule{border:0;border-block-start:1px solid rgba(112,112,125,.16);margin:var(--s-32) 0 var(--s-24)}.disclaimer{font-family:var(--font-mono);font-size:11px;line-height:1.7;letter-spacing:.02em;color:var(--slate);max-width:88ch}@media (prefers-reduced-motion: no-preference){html.motion-ready .hero [data-enter]{animation:heroIn .32s var(--ease-out) both}html.motion-ready .hero [data-enter]:nth-of-type(1){animation-delay:40ms}html.motion-ready .hero [data-enter]:nth-of-type(2){animation-delay:.12s}html.motion-ready .hero [data-enter]:nth-of-type(3){animation-delay:.2s}@keyframes heroIn{0%{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}}:root{--slate-line: #70707d}.progress{position:absolute;inset-block-end:-1px;inset-inline-start:0;height:1px;width:100%;background:var(--cobalt);transform:scaleX(0);transform-origin:left center;pointer-events:none}[data-reveal]{opacity:1;transform:none}@media (prefers-reduced-motion: no-preference){html.motion-ready [data-reveal]:not(.is-in){opacity:0;transform:translateY(16px)}html.motion-ready [data-reveal].is-in{animation:revealIn var(--dur-enter) var(--ease-out) both}@keyframes revealIn{0%{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}}html.motion-failed [data-reveal]{opacity:1!important;transform:none!important;animation:none!important}@media print{:root{--onyx: #fff;--graphite: #fff;--ivory: #111;--ash: #333;--slate: #555}.topbar,.skip,.tool,.progress,.hero__canvas,.hero__poster,.hero__veil{display:none!important}body{background:#fff;color:#111;font-size:10.5pt}.hero{min-height:0;padding-block:0 24pt}.card,.chart,.bars,.tablewrap,.stats{border:1px solid #ddd}.section{padding-block:18pt;break-inside:auto}h1,h2,h3,h4{break-after:avoid;color:#111}.tablewrap{overflow:visible}table{font-size:8pt}a[href^=http]:after{content:" (" attr(href) ")";font-size:7.5pt;word-break:break-all}[data-reveal]{opacity:1!important;transform:none!important}}@media (max-width: 1023px){.grid-3,.grid-2,.grid-2--split,.stats,.footer__grid{grid-template-columns:1fr}.bar{grid-template-columns:56px minmax(0,1fr)}.picker__row{grid-template-columns:1fr}.hero__meta{grid-template-columns:repeat(2,minmax(0,1fr))}.section__head{grid-template-columns:1fr}.section__num{order:-1}.topbar nav{display:none}.findings li{grid-template-columns:36px minmax(0,1fr);gap:var(--s-16)}.result__sim{font-size:44px}h1{font-size:clamp(36px,9vw,56px)}.hero h1{font-size:clamp(34px,8.4vw,52px)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lompat ke isi</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="#atas">
+      <img class="brand__mark" src="assets/terrain-mark.png" alt="" width="26" height="26">
+      <span>TUBES AKA</span>
+    </a>
+    <nav aria-label="Bagian laporan">
+      <a class="nav-pill" href="#pendahuluan">Pendahuluan</a>
+      <a class="nav-pill" href="#teori">Teori</a>
+      <a class="nav-pill" href="#metode">Metode</a>
+      <a class="nav-pill" href="#hasil">Hasil</a>
+      <a class="nav-pill" href="#temuan">Temuan</a>
+      <a class="nav-pill" href="#kesimpulan">Kesimpulan</a>
+      <a class="nav-pill" href="#lampiran">Lampiran</a>
+    </nav>
+    <div class="topbar__actions">
+      <a class="btn btn--primary" href="https://github.com/DHO212/TUBES-AKA" rel="noopener">Buka repositori</a>
+    </div>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<!-- ============================================ HERO -->
+<section class="hero" id="atas" aria-labelledby="h-utama">
+  <canvas class="hero__canvas" id="terrain" aria-hidden="true"></canvas>
+  <picture>
+    <source type="image/webp"
+            srcset="assets/terrain-hero@1x.webp 1200w, assets/terrain-hero-1600.webp 1600w"
+            sizes="100vw">
+    <img class="hero__poster" src="assets/terrain-hero@1x.png"
+         srcset="assets/terrain-hero@1x.png 1200w, assets/terrain-hero-1600.png 1600w"
+         sizes="100vw" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
+  </picture>
+  <div class="hero__veil" aria-hidden="true"></div>
+
+  <div class="hero__in">
+    <p class="hero__eyebrow" data-enter>Tugas Besar Analisis Kompleksitas Algoritma</p>
+    <h1 id="h-utama">Mendeteksi kemiripan pola perilaku dua akun dengan Longest Common Subsequence</h1>
+    <p class="hero__sub" data-enter>
+      Program C++ yang membaca 347 akun dari dataset jejaring sosial, meringkas
+      tiap akun menjadi urutan fitur aktif, lalu mengukur kemiripan perilakunya.
+      Tiga varian LCS dibandingkan, lengkap dengan kelas kompleksitas dan grafik
+      running time dari N=1 sampai N=10.000.
+    </p>
+    <div class="hero__cta" data-enter>
+      <a class="btn btn--primary" href="#hasil">Lihat hasil pengukuran</a>
+      <a class="btn btn--ghost" href="https://github.com/DHO212/TUBES-AKA" rel="noopener">Kode sumber C++</a>
+    </div>
+
+    <dl class="hero__meta" data-enter>
+      <div><dt>Mata kuliah</dt><dd>Analisis Kompleksitas Algoritma</dd></div>
+      <div><dt>Dataset</dt><dd>SNAP Facebook ego 0</dd></div>
+      <div><dt>Skala</dt><dd>347 akun, 224 dimensi</dd></div>
+      <div><dt>Rentang uji</dt><dd>N = 1 sampai 10.000</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============================================ SARIPATI -->
+<section class="section" id="sari" aria-labelledby="h-sari">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-sari">Sari</h2>
+      <span class="section__num">Abstrak</span>
+    </div>
+
+    <div class="grid-2--split grid-2">
+      <div class="prose" data-reveal>
+        <p>
+          Tugas besar ini membangun aplikasi yang mengukur kemiripan pola
+          perilaku dua akun pada dataset jejaring sosial, lalu memakainya untuk
+          menandai indikasi akun bot. Ukuran kemiripan diambil dari panjang
+          Longest Common Subsequence atas urutan aktivitas kedua akun,
+          dinormalkan dengan koefisien Dice.
+        </p>
+        <p>
+          Tiga implementasi LCS dibandingkan: iteratif O(m·n), rekursif naif
+          O(2<sup>m+n</sup>), dan rekursif dengan memoisasi O(m·n). Seluruh
+          varian menghasilkan panjang LCS identik pada setiap ukuran masukan,
+          sehingga kebenarannya saling memverifikasi.
+        </p>
+      </div>
+      <div class="prose" data-reveal>
+        <p>
+          Temuan utamanya bukan pada algoritma, melainkan pada representasi
+          data. LCS yang dijalankan langsung atas vektor fitur biner mentah
+          menandai seluruh 190 pasangan akun sebagai bot, karena posisi
+          bernilai nol yang mendominasi ikut terhitung sebagai kecocokan.
+        </p>
+        <p>
+          Setelah data diringkas menjadi daftar posisi fitur aktif, kemiripan
+          tersebar pada rentang 0 sampai 100 persen dengan median 33,3 persen,
+          dan ambang batas kembali berfungsi sebagai penyaring.
+        </p>
+      </div>
+    </div>
+
+    <div class="stats" data-reveal style="margin-block-start:56px">
+      <div class="stat">
+        <span class="stat__n" data-count="347">347</span>
+        <span class="stat__l">akun pada ego 0 yang dibaca program</span>
+      </div>
+      <div class="stat">
+        <span class="stat__n" data-count="11">11</span>
+        <span class="stat__l">ukuran masukan dari N=1 sampai N=10.000</span>
+      </div>
+      <div class="stat stat--accent">
+        <span class="stat__n" data-count="156" data-suffix="×">156×</span>
+        <span class="stat__l">rekursif naif lebih lambat dari iteratif pada N=224</span>
+      </div>
+      <div class="stat">
+        <span class="stat__n" data-count="190" data-suffix="/190">190/190</span>
+        <span class="stat__l">pasangan ditandai bot bila LCS jalan di vektor mentah</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 1 PENDAHULUAN -->
+<section class="section" id="pendahuluan" aria-labelledby="h-pendahuluan">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-pendahuluan">Pendahuluan</h2>
+      <span class="section__num">Bab 1</span>
+    </div>
+
+    <p class="lede" data-reveal>
+      LCS adalah algoritma buku teks. Yang menentukan hasil tugas ini adalah
+      keputusan tentang data apa yang diumpankan ke dalamnya.
+    </p>
+
+    <div class="grid-2 grid-2--split">
+      <div class="prose" data-reveal>
+        <h3>1.1 Latar belakang</h3>
+        <p>
+          Media sosial menghasilkan data perilaku dalam jumlah besar. Setiap
+          akun meninggalkan jejak berupa kumpulan aktivitas yang dapat
+          diringkas menjadi sebuah urutan. Ketika dua akun memperlihatkan
+          urutan aktivitas yang hampir identik, ada indikasi bahwa keduanya
+          dikendalikan oleh pihak yang sama, misalnya sekumpulan akun bot yang
+          dijalankan oleh satu skrip.
+        </p>
+        <p>
+          Ukuran yang dipakai adalah Longest Common Subsequence, yaitu panjang
+          urutan terpanjang yang muncul pada kedua akun tanpa mengubah urutan
+          aslinya. LCS dipilih karena mempertahankan urutan, sehingga dua akun
+          dengan aktivitas sama tetapi berbeda urutan tidak dianggap identik.
+        </p>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>1.2 Rumusan masalah</h3>
+        <ol>
+          <li>Bagaimana merepresentasikan perilaku akun agar dapat dibandingkan dengan LCS?</li>
+          <li>Bagaimana mengimplementasikan LCS iteratif dan rekursif, dan bagaimana perbedaan kelas kompleksitasnya?</li>
+          <li>Berapa running time keduanya pada berbagai ukuran masukan?</li>
+          <li>Apakah hasil LCS dapat dipakai untuk mendeteksi indikasi bot secara sahih?</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-block-start:56px">
+      <article class="card" data-reveal data-tilt>
+        <h3>1.3 Tujuan</h3>
+        <p>
+          Membangun aplikasi deteksi kemiripan perilaku akun, menentukan kelas
+          kompleksitas secara analitis, mengukur running time N=1 sampai
+          10.000, lalu membandingkan efisiensinya.
+        </p>
+      </article>
+      <article class="card" data-reveal data-tilt>
+        <h3>1.4 Batasan</h3>
+        <p>
+          Dataset SNAP Facebook ego 0 dengan 347 akun dan 224 dimensi fitur
+          biner. Fitur bersifat anonim. Waktu diukur pada satu mesin dengan
+          kompiler dan opsi optimasi tetap.
+        </p>
+      </article>
+      <article class="card" data-reveal data-tilt>
+        <h3>1.5 Kontribusi</h3>
+        <p>
+          Bukti terukur bahwa representasi data yang salah membuat algoritma
+          yang benar menghasilkan kesimpulan yang salah, beserta perbaikan
+          yang membuat ambang batas kembali berfungsi.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 2 TEORI -->
+<section class="section" id="teori" aria-labelledby="h-teori">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-teori">Landasan teori</h2>
+      <span class="section__num">Bab 2</span>
+    </div>
+
+    <p class="lede" data-reveal>
+      Ketiga implementasi harus menghasilkan panjang LCS yang identik. Kalau
+      berbeda, ada yang salah. Itu uji kebenaran yang dipakai di sini.
+    </p>
+
+    <div class="grid-2 grid-2--split">
+      <div class="prose" data-reveal>
+        <h3>2.1 Definisi</h3>
+        <p>
+          Diberikan barisan X panjang m dan Y panjang n. Longest Common
+          Subsequence adalah barisan Z panjang k yang merupakan subbarisan dari
+          X dan sekaligus subbarisan dari Y, dan tidak ada subbarisan lain yang
+          lebih panjang.
+        </p>
+        <p>
+          Struktur optimalnya memenuhi prinsip Bellman. Jika
+          x<sub>m</sub> = y<sub>n</sub>, LCS sama dengan LCS kedua barisan tanpa
+          elemen terakhir ditambah satu. Jika tidak sama, LCS adalah yang
+          terpanjang di antara LCS(X tanpa x<sub>m</sub>, Y) dan LCS(X, Y tanpa
+          y<sub>n</sub>).
+        </p>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>2.3 Ukuran kemiripan</h3>
+        <p>
+          Panjang LCS saja belum cukup, karena nilainya bergantung pada panjang
+          kedua barisan. Ukuran yang dipakai adalah koefisien Dice:
+        </p>
+<pre style="margin:0;background:var(--obsidian);border-radius:12px;padding:20px;overflow-x:auto"><code style="background:none;padding:0">kemiripan = 2 · LCS(A,B) / (|A| + |B|) · 100%</code></pre>
+        <p style="margin-block-start:1em">
+          Jaccard ikut dihitung sebagai pembanding, karena LCS bisa lebih besar
+          dari irisan sesungguhnya ketika urutan berbeda tetap cocok.
+        </p>
+      </div>
+    </div>
+
+    <div class="tablewrap" data-reveal style="margin-block-start:56px">
+      <table>
+        <caption>Tabel 1. Kelas kompleksitas ketiga varian algoritma yang diimplementasikan.</caption>
+        <thead>
+          <tr>
+            <th scope="col" style="text-align:left">Varian</th>
+            <th scope="col">Waktu</th>
+            <th scope="col">Memori</th>
+            <th scope="col" style="text-align:left">Sifat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Iteratif</th><td>O(m·n)</td><td>O(n)</td><td style="text-align:left">bottom-up, dua baris bergulir</td></tr>
+          <tr><th scope="row">Rekursif naif</th><td>O(2<sup>m+n</sup>)</td><td>O(m+n)</td><td style="text-align:left">top-down, tanpa memoisasi</td></tr>
+          <tr><th scope="row">Rekursif memo</th><td>O(m·n)</td><td>O(m·n)</td><td style="text-align:left">top-down dengan tabel memo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 3 METODE -->
+<section class="section" id="metode" aria-labelledby="h-metode">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-metode">Metode dan perancangan</h2>
+      <span class="section__num">Bab 3</span>
+    </div>
+
+    <p class="lede" data-reveal>
+      Dataset .feat berisi vektor biner yang sangat jarang. Satu akun rata-rata
+      hanya punya 9,56 fitur bernilai satu dari 224 dimensi. Sifat inilah yang
+      menjadi kunci permasalahan di Bab 5.
+    </p>
+
+    <div class="grid-2 grid-2--split">
+      <div data-reveal>
+        <div class="tablewrap">
+          <table>
+            <caption>Tabel 2. Sepuluh ego-network pada dataset. Pengujian utama memakai ego 0.</caption>
+            <thead>
+              <tr><th scope="col" style="text-align:left">Ego</th><th scope="col">Akun</th><th scope="col">Dimensi</th><th scope="col" style="text-align:left">Dipakai</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">0</th><td class="hot">347</td><td class="hot">224</td><td style="text-align:left">utama</td></tr>
+              <tr><th scope="row">107</th><td>1.045</td><td>576</td><td style="text-align:left">tersedia</td></tr>
+              <tr><th scope="row">348</th><td>227</td><td>161</td><td style="text-align:left">tersedia</td></tr>
+              <tr><th scope="row">414</th><td>159</td><td>105</td><td style="text-align:left">tersedia</td></tr>
+              <tr><th scope="row">686</th><td>170</td><td>63</td><td style="text-align:left">tersedia</td></tr>
+              <tr><th scope="row">698</th><td>66</td><td>48</td><td style="text-align:left">tersedia</td></tr>
+              <tr><th scope="row">1684</th><td>792</td><td>319</td><td style="text-align:left">tersedia</td></tr>
+              <tr><th scope="row">1912</th><td>755</td><td>480</td><td style="text-align:left">tersedia</td></tr>
+              <tr><th scope="row">3437</th><td>547</td><td>262</td><td style="text-align:left">tersedia</td></tr>
+              <tr><th scope="row">3980</th><td>59</td><td>42</td><td style="text-align:left">tersedia</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <ol class="stepped" data-reveal>
+        <li>
+          <div>
+            <h3 class="step__t">Representasi perilaku</h3>
+            <p>
+              Tiap akun diringkas menjadi daftar posisi fitur yang aktif,
+              diurutkan menaik. Baris 0 1 0 0 1 menghasilkan urutan [1, 4].
+              LCS dijalankan atas urutan posisi ini, bukan atas vektor mentah.
+            </p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3 class="step__t">Pemindaian siklik</h3>
+            <p>
+              Parameter N menyatakan banyaknya posisi fitur yang dipindai. Jika
+              N melebihi dimensi berkas, pemindaian diputar ulang secara siklik
+              supaya tren pertumbuhan waktu tetap dapat diamati.
+            </p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3 class="step__t">Anggaran rekursif</h3>
+            <p>
+              Rekursif naif dibatasi 50 juta pemanggilan. Saat anggaran habis,
+              hasil ditandai dilewati dan tidak dipakai menghitung kemiripan,
+              bukan dianggap nol.
+            </p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3 class="step__t">Dua bentuk aplikasi</h3>
+            <p>
+              Program C++ berbasis menu dengan tiga fungsi, dan halaman laporan
+              interaktif yang menjalankan algoritma yang sama di peramban atas
+              data fitur identik.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 4 HASIL -->
+<section class="section" id="hasil" aria-labelledby="h-hasil">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-hasil">Hasil dan analisis running time</h2>
+      <span class="section__num">Bab 4</span>
+    </div>
+
+    <p class="lede" data-reveal>
+      Diukur pada ego 0, akun 207 vs 250, g++ -O2, satu mesin. Angka di bawah
+      diambil dari keluaran program, bukan perkiraan.
+    </p>
+
+    <div class="tablewrap" data-reveal>
+      <table id="tbl-bench">
+        <caption>Tabel 3. Running time ketiga varian LCS terhadap jumlah posisi fitur yang dipindai. Kolom LCS identik pada ketiga varian di setiap baris, sekaligus uji kebenaran implementasi.</caption>
+        <thead>
+          <tr>
+            <th scope="col" style="text-align:left">N</th>
+            <th scope="col">Aktif A</th>
+            <th scope="col">Aktif B</th>
+            <th scope="col">LCS</th>
+            <th scope="col">Iteratif (ms)</th>
+            <th scope="col">Rek naif (ms)</th>
+            <th scope="col">Memo (ms)</th>
+          </tr>
+        </thead>
+        <tbody id="bench-body">
+          <tr><td colspan="7" class="na">Memuat data benchmark…</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="7">Rek naif dilewati saat anggaran 50 juta langkah habis, bukan gagal. Pada N=224 ia masih selesai, dan hasilnya <span id="ratio-note">jauh lebih lambat</span> daripada iteratif untuk panjang LCS yang sama persis.</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="legend" data-reveal>
+      <span><i style="background:var(--cobalt)"></i>Iteratif</span>
+      <span><i style="background:#8a6ad4"></i>Rekursif naif</span>
+      <span><i style="background:var(--ivory);opacity:.55"></i>Rekursif memo</span>
+    </div>
+    <div class="bars" id="bars" data-reveal></div>
+
+    <figure class="chart" data-reveal id="chart-fig">
+      <figcaption class="chart__cap">
+        Gambar 1. Running time terhadap ukuran masukan, skala logaritmik pada
+        kedua sumbu. Ketiga varian diplot dari data yang sama dengan tabel di atas.
+      </figcaption>
+      <div id="chart-host">
+        <div class="skel" aria-hidden="true">
+          <div class="skel__row"><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div></div>
+          <div class="skel__row"><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div></div>
+          <div class="skel__row"><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div></div>
+          <div class="skel__row"><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div><div class="skel__box"></div></div>
+        </div>
+        <p class="skel__note" id="chart-loading">Memuat grafik…</p>
+      </div>
+      <div class="legend" style="margin-block:16px 0">
+        <span><i style="background:var(--cobalt)"></i>Iteratif O(m·n)</span>
+        <span><i style="background:#8a6ad4"></i>Rekursif naif O(2<sup>m+n</sup>)</span>
+        <span><i style="background:var(--ivory);opacity:.55"></i>Rekursif memo O(m·n)</span>
+      </div>
+      <p class="chart__note">
+        Rekursif naif berhenti di N=224 karena anggaran langkahnya habis di atas
+        itu, bukan karena hasilnya nol. Iteratif dan memo berimpit sepanjang
+        rentang, sesuai kompleksitas waktunya yang sama.
+      </p>
+    </figure>
+
+    <figure class="chart" data-reveal>
+      <figcaption class="chart__cap">
+        Gambar 2. Iteratif dan rekursif memo saja, sumbu X logaritmik dan sumbu
+        Y linear. Kedua kurva berimpit.
+      </figcaption>
+      <div id="chart-host-2"></div>
+      <p class="chart__note">
+        Selisih kecil di ujung kanan berasal dari biaya pengelolaan tabel memo
+        berukuran penuh, sedangkan versi iteratif hanya menyimpan dua baris.
+      </p>
+    </figure>
+
+    <div class="grid-2 grid-2--split" style="margin-block-start:72px">
+      <div class="prose" data-reveal>
+        <h3>4.2 Pertumbuhan iteratif</h3>
+        <p>
+          Running time iteratif naik dari 0,0003 ms pada N=1 menjadi 0,3876 ms
+          pada N=10.000. Kenaikan ini sebanding dengan kuadrat panjang urutan
+          yang sesungguhnya, bukan dengan N.
+        </p>
+        <p>
+          Pada N=10.000 dengan dimensi 224, pemindaian berlangsung sekitar 45
+          putaran dan menghasilkan 449 fitur aktif untuk akun A serta 450 untuk
+          akun B. Jadi yang dihitung LCS adalah sekitar 449 kali 450 sel, bukan
+          10.000 kali 10.000 sel.
+        </p>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>4.3 dan 4.4 Rekursif naif vs memo</h3>
+        <p>
+          Pada N=100 rekursif naif memerlukan waktu sekitar 12 kali iteratif
+          untuk hasil yang sama. Pada N=224 jaraknya melebar menjadi 156 kali.
+        </p>
+        <p>
+          Inti analisis ada pada perbandingan rekursif naif dengan rekursif
+          memo. Keduanya memakai strategi rekursif yang sama; satu-satunya
+          perbedaan adalah ada atau tidaknya penyimpanan hasil subpersoalan.
+          Pada N=224 penambahan memoisasi menurunkan waktu sekitar 182 kali
+          untuk hasil yang identik.
+        </p>
+      </div>
+    </div>
+
+    <div class="tablewrap" data-reveal style="margin-block-start:40px">
+      <table>
+        <caption>Tabel 4. Ringkasan perbandingan efisiensi antar varian pada titik ukur yang representatif.</caption>
+        <thead>
+          <tr><th scope="col" style="text-align:left">Perbandingan</th><th scope="col">Rasio</th><th scope="col" style="text-align:left">Keterangan</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Rek naif vs iteratif, N=100</th><td>± 12 kali lebih lambat</td><td style="text-align:left">selisih mulai terlihat</td></tr>
+          <tr><th scope="row">Rek naif vs iteratif, N=224</th><td class="hot">± 156 kali lebih lambat</td><td style="text-align:left">batas akhir pengukuran naif</td></tr>
+          <tr><th scope="row">Rek naif vs memo, N=224</th><td class="hot">± 182 kali lebih lambat</td><td style="text-align:left">efek memoisasi</td></tr>
+          <tr><th scope="row">Memo vs iteratif, N=10.000</th><td>± 1,8 kali lebih lambat</td><td style="text-align:left">biaya tabel memo penuh</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pull" data-reveal>
+      <p>
+        Untuk persoalan LCS, pemilihan rekursif tanpa memoisasi tidak dapat
+        dipertanggungjawabkan secara efisiensi. Rekursif memo layak ketika
+        keterbacaan kode lebih penting daripada memori, sedangkan versi iteratif
+        menjadi pilihan utama ketika memori terbatas.
+      </p>
+      <cite>Bagian 4.5 Penentuan kelas kompleksitas</cite>
+    </div>
+
+    <h3 style="margin-block:72px 0;font-size:var(--text-heading-sm)" data-reveal>4.6 Alat uji di halaman ini</h3>
+    <p class="lede" data-reveal style="margin-block:12px 0 32px">
+      Penghitung berikut menjalankan algoritma yang sama di dalam peramban,
+      memakai posisi fitur asli dari dataset. Hasilnya bisa dibandingkan
+      langsung dengan keluaran program C++ pada tabel di atas.
+    </p>
+
+    <div class="tool" id="alat">
+      <div class="tool__head">
+        <b>Penghitung kemiripan</b>
+        <span id="tool-scope">347 akun · ego 0 · 224 dimensi</span>
+        <span id="tool-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <form class="picker" id="picker" novalidate>
+        <div class="picker__row">
+          <div class="field">
+            <label for="akunA">Akun A</label>
+            <select id="akunA" name="akunA"><option value="">Memuat akun…</option></select>
+          </div>
+          <div class="field">
+            <label for="akunB">Akun B</label>
+            <select id="akunB" name="akunB"><option value="">Memuat akun…</option></select>
+          </div>
+          <button class="btn btn--primary" type="submit">Hitung</button>
+        </div>
+        <div class="picker__row">
+          <div class="field">
+            <label for="threshold">Ambang bot (%)</label>
+            <input id="threshold" name="threshold" type="number" min="0" max="100" step="1" value="60" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="algo">Algoritma</label>
+            <select id="algo" name="algo">
+              <option value="iter">Iteratif — O(m·n)</option>
+              <option value="memo">Rekursif memo — O(m·n)</option>
+              <option value="naif">Rekursif naif — O(2^(m+n))</option>
+            </select>
+          </div>
+          <button class="btn btn--quiet" type="button" id="pasangan-acak">Pasangan acak</button>
+        </div>
+      </form>
+
+      <div class="result" id="result">
+        <p class="result__empty" id="result-empty">Belum ada yang dihitung. Pilih dua akun lalu tekan Hitung.</p>
+        <div id="result-body" hidden>
+          <div class="result__top">
+            <span class="result__sim" id="out-sim">—</span>
+            <span class="result__verdict" id="out-verdict">—</span>
+          </div>
+          <dl class="result__grid">
+            <div><dt>Akun A</dt><span class="v" id="out-a">—</span></div>
+            <div><dt>Akun B</dt><span class="v" id="out-b">—</span></div>
+            <div><dt>Panjang LCS</dt><span class="v" id="out-lcs">—</span></div>
+            <div><dt>Fitur aktif</dt><span class="v" id="out-active">—</span></div>
+            <div><dt>Jaccard</dt><span class="v" id="out-jac">—</span></div>
+            <div><dt>Waktu</dt><span class="v" id="out-time">—</span></div>
+          </dl>
+          <div class="strands" id="strands"></div>
+          <p class="hint">
+            Kotak = 224 posisi fitur. Terang: fitur aktif akun A. Abu: fitur
+            aktif akun B. Kobalt: posisi yang termasuk dalam LCS.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="prose" data-reveal>
+      <p>
+        Dua contoh yang bisa dicoba: <strong>207 vs 250</strong> menghasilkan
+        kemiripan 80,0% dengan 10 fitur aktif di masing-masing pihak, sedangkan
+        <strong>278 vs 331</strong> menghasilkan 0,0% karena tidak satu pun fitur
+        aktifnya berurutan sama.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 5 TEMUAN -->
+<section class="section" id="temuan" aria-labelledby="h-temuan">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-temuan">Temuan: kesahihan deteksi</h2>
+      <span class="section__num">Bab 5</span>
+    </div>
+
+    <p class="lede" data-reveal>
+      Versi pertama program berjalan tanpa error, tetapi menghasilkan kesimpulan
+      yang salah. Yang salah bukan algoritmanya, melainkan data yang diumpankan
+      ke dalamnya.
+    </p>
+
+    <div class="prose" data-reveal>
+      <p>
+        Versi pertama menjalankan LCS langsung pada vektor fitur mentah. Karena
+        vektor sangat jarang, hampir setiap posisi bernilai nol pada akun
+        pertama juga bernilai nol pada akun kedua, sehingga posisi nol itu
+        dihitung sebagai kecocokan. Untuk membuktikannya, dilakukan penyapuan
+        terhadap 190 pasangan dari 20 akun pertama ego 0, pada tiga ukuran
+        masukan, dengan ambang 80%.
+      </p>
+    </div>
+
+    <div class="tablewrap" data-reveal style="margin-block-start:32px">
+      <table id="tbl-validation">
+        <caption>Tabel 5. Perbandingan kesahihan deteksi antara dua representasi data pada 190 pasangan akun ego 0, ambang 80%. Dihitung ulang dari berkas .feat oleh skrip Python, bukan diketik tangan.</caption>
+        <thead>
+          <tr>
+            <th scope="col" style="text-align:left">Representasi</th>
+            <th scope="col">N</th>
+            <th scope="col">Minimum</th>
+            <th scope="col">Median</th>
+            <th scope="col">Maksimum</th>
+            <th scope="col">Ditandai bot</th>
+          </tr>
+        </thead>
+        <tbody id="validation-body">
+          <tr><td colspan="6" class="na">Memuat hasil sapuan…</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="6">Pada representasi mentah seluruh 190 pasangan lolos ambang di setiap ukuran masukan, sehingga ambang tidak lagi menyaring apa pun. Setelah data diringkas menjadi posisi fitur aktif, hanya 2 sampai 5 pasangan yang lolos.</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="verify" id="verify-badge" data-state="pending" role="status" aria-live="polite">
+      <span>Verifikasi silang: <b id="verify-status">menunggu data…</b></span>
+    </div>
+
+    <div class="grid-2 grid-2--split">
+      <div class="prose" data-reveal>
+        <h3>5.2 Interpretasi</h3>
+        <p>
+          Pada representasi vektor mentah, seluruh 190 pasangan ditandai sebagai
+          indikasi bot pada ketiga ukuran masukan. Detektor yang menandai semua
+          objek sama saja dengan detektor yang tidak menandai apa pun.
+        </p>
+        <p>
+          Setelah representasi diubah menjadi daftar posisi fitur aktif,
+          kemiripan tersebar pada rentang 0 sampai 100 persen dengan median
+          33,3 persen pada N=224. Jumlah pasangan yang melewati ambang 80% turun
+          menjadi 2 sampai 5 dari 190.
+        </p>
+      </div>
+      <div class="prose" data-reveal>
+        <h3>Kesimpulan metodologis</h3>
+        <p>
+          Memilih algoritma yang benar tidak cukup apabila representasi datanya
+          salah. Kompleksitas algoritma menjawab pertanyaan seberapa cepat
+          komputasi berjalan, sedangkan representasi data menentukan apakah
+          hasil komputasi itu bermakna.
+        </p>
+        <p>
+          Kedua hal ini perlu diselesaikan bersama, dan itulah yang membedakan
+          program yang berjalan dari program yang berguna.
+        </p>
+      </div>
+    </div>
+
+    <h3 style="margin-block:72px 24px;font-size:var(--text-heading-sm)" data-reveal>5.3 Contoh kasus</h3>
+    <div class="tablewrap" data-reveal>
+      <table id="tbl-contoh">
+        <caption>Tabel 6. Contoh hasil deteksi pada ego 0, dihitung pada seluruh dimensi fitur dengan ambang 60%.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Akun A</th>
+            <th scope="col">Akun B</th>
+            <th scope="col">Fitur aktif</th>
+            <th scope="col">LCS</th>
+            <th scope="col">Kemiripan</th>
+            <th scope="col">Jaccard</th>
+            <th scope="col" style="text-align:left">Status</th>
+          </tr>
+        </thead>
+        <tbody id="contoh-body">
+          <tr><td colspan="7" class="na">Memuat contoh…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose" data-reveal style="margin-block-start:32px">
+      <p>
+        Perhatikan pasangan 278 dan 331: keduanya punya fitur aktif yang cukup
+        banyak, tetapi tidak satu pun posisi fiturnya berurutan sama, sehingga
+        LCS nol dan kemiripannya nol persen. Sebaliknya, 207 dan 250 punya
+        masing-masing sepuluh fitur aktif dengan delapan di antaranya berurutan
+        sama, sehingga kemiripannya mencapai 80 persen.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 6 KESIMPULAN -->
+<section class="section" id="kesimpulan" aria-labelledby="h-kesimpulan">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-kesimpulan">Kesimpulan dan saran</h2>
+      <span class="section__num">Bab 6</span>
+    </div>
+
+    <div class="grid-2 grid-2--split">
+      <div data-reveal>
+        <ol class="stepped">
+          <li>
+            <div>
+              <h3 class="step__t">Representasi menentukan makna</h3>
+              <p>LCS dapat dipakai mendeteksi kemiripan perilaku, dengan syarat data direpresentasikan sebagai urutan posisi fitur aktif, bukan vektor biner mentah.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3 class="step__t">Ketiga varian saling memverifikasi</h3>
+              <p>Ketiga implementasi menghasilkan panjang LCS identik pada seluruh ukuran masukan yang diuji, sehingga kebenarannya dapat saling diperiksa.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3 class="step__t">Kelas kompleksitas terkonfirmasi</h3>
+              <p>O(m·n) untuk iteratif, O(2<sup>m+n</sup>) untuk rekursif naif, O(m·n) untuk rekursif memo. Hasil pengukuran konsisten dengan ketiganya.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3 class="step__t">Biaya perhitungan berulang</h3>
+              <p>Pada N=224 rekursif naif sekitar 156 kali lebih lambat dari iteratif, dan 182 kali lebih lambat dari rekursif memo, untuk hasil identik.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3 class="step__t">Detektor yang menandai semua</h3>
+              <p>Pada representasi vektor mentah, 190 dari 190 pasangan ditandai bot, sehingga deteksi kehilangan makna sepenuhnya.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="prose" data-reveal>
+        <h3>6.2 Saran</h3>
+        <ul>
+          <li>Ambang batas sebaiknya ditentukan melalui validasi terhadap data berlabel, bukan manual, agar angka kemiripan dapat diterjemahkan menjadi probabilitas indikasi bot.</li>
+          <li>Pembobotan fitur dapat dipertimbangkan, karena tidak semua jenis aktivitas punya bobot indikatif yang sama.</li>
+          <li>Ukuran kemiripan lain seperti rasio berbasis n-gram dapat dibandingkan dengan LCS untuk melihat apakah informasi urutan lokal meningkatkan akurasi.</li>
+          <li>Untuk dataset jauh lebih besar, versi iteratif dengan memori O(n) tetap pilihan utama, sedangkan rekursif memo sebaiknya dihindari karena memori O(m·n).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ LAMPIRAN -->
+<section class="section" id="lampiran" aria-labelledby="h-lampiran">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-lampiran">Lampiran A — Menjalankan program</h2>
+      <span class="section__num">Lampiran</span>
+    </div>
+
+    <div class="grid-2 grid-2--split">
+      <div class="prose" data-reveal>
+        <p>Build dari sumber, lalu jalankan:</p>
+<pre style="background:var(--obsidian);border-radius:12px;padding:20px;overflow-x:auto;margin:0 0 24px"><code style="background:none;padding:0">g++ -std=c++11 -O2 -Wall -Wextra \
+  -o bin/lcs src/main.cpp src/lcs.cpp
+./bin/lcs</code></pre>
+        <p>
+          Menu 1 menguji satu pasangan akun dengan algoritma pilihan. Menu 2
+          menjalankan benchmark untuk banyak N sekaligus lalu mencetak tabel dan
+          grafik batang. Menu 3 mengubah ego, ID akun, dan ambang batas.
+        </p>
+        <p>
+          Catatan penting saat memilih N: pada ego 0, N=10 hanya menyentuh 0,29
+          fitur aktif per akun. Pakai <strong>N=224</strong> atau lebih kalau
+          ingin hasil yang bermakna. Pasangan default sudah diset ke 207 vs 250.
+        </p>
+      </div>
+
+      <div class="tablewrap" data-reveal>
+        <table>
+          <caption>Tabel 7. Struktur berkas pada repositori.</caption>
+          <thead><tr><th scope="col" style="text-align:left">Berkas</th><th scope="col" style="text-align:left">Isi</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">src/lcs.h</th><td style="text-align:left;white-space:normal">Struktur Akun dan HasilLCS, prototipe fungsi</td></tr>
+            <tr><th scope="row">src/lcs.cpp</th><td style="text-align:left;white-space:normal">Pembacaan dataset, tiga varian LCS, kemiripan, tabel dan grafik</td></tr>
+            <tr><th scope="row">src/main.cpp</th><td style="text-align:left;white-space:normal">Menu, validasi masukan, alur program</td></tr>
+            <tr><th scope="row">facebook/*.feat</th><td style="text-align:left;white-space:normal">Dataset SNAP Facebook ego-network</td></tr>
+            <tr><th scope="row">generate_validation.py</th><td style="text-align:left;white-space:normal">Penghitung ulang 190 pasangan dari berkas .feat</td></tr>
+            <tr><th scope="row">generate_assets.py</th><td style="text-align:left;white-space:normal">Pembangkit terrain wireframe untuk halaman ini</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ CATATAN PERBAIKAN -->
+<section class="section" id="perbaikan" aria-labelledby="h-perbaikan">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 id="h-perbaikan">Lampiran B — Catatan perbaikan</h2>
+      <span class="section__num">Lampiran</span>
+    </div>
+
+    <p class="lede" data-reveal>
+      Enam masalah berikut ditemukan lewat pengukuran, bukan lewat membaca kode
+      sekilas. Catatan ini disertakan agar proses perbaikan dapat ditelusuri,
+      bukan hanya hasil akhirnya.
+    </p>
+
+    <ol class="findings" data-reveal>
+      <li>
+        <div>
+          <h3>Kemiripan tidak membedakan apa pun</h3>
+          <p>
+            LCS dijalankan pada vektor mentah, sehingga posisi nol yang
+            berlimpah ikut cocok. Semua 190 pasangan akun melewati ambang 80%.
+            Sekarang LCS berjalan pada urutan posisi fitur aktif, dan kemiripan
+            tersebar wajar dari 0% sampai 100%.
+          </p>
+          <span class="was">sebelum: <b>190/190 pasangan</b> ditandai bot pada N=10 dan N=100</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Rekursif membekukan program, bukan sekadar lambat</h3>
+          <p>
+            Tanpa memoisasi dan tanpa batas, ukuran sekuens 22 tidak selesai
+            dalam 10 detik. Ditambahkan anggaran langkah dan varian rekursif
+            memo, sehingga rekursif naif sekarang terukur dan dilaporkan sebagai
+            dilewati ketika anggarannya habis.
+          </p>
+          <span class="was">sebelum: <b>timeout</b> pada N=22 di mode rekursif</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Tabel benchmark tidak sejajar</h3>
+          <p>
+            Header kolom waktu lebih panjang dari lebar kolomnya, sehingga garis
+            tabel meleset dari isinya. Lebar kolom sekarang dihitung dari
+            header, bukan ditebak.
+          </p>
+          <span class="was">sebelum: header meluber <b>2 karakter</b> melewati batas kolom</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Format angka bocor ke menu berikutnya</h3>
+          <p>
+            Setelah mencetak waktu dengan <code>fixed</code> dan
+            <code>setprecision(4)</code>, ambang batas tampil sebagai
+            <code>80.0000%</code> dan kemudian <code>6e+01</code>. Setiap
+            pemakaian format sekarang dikembalikan dengan
+            <code>defaultfloat</code>.
+          </p>
+          <span class="was">sebelum: ambang tampil <b>6e+01</b> alih-alih 60.0</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>README tidak terbaca di GitHub</h3>
+          <p>
+            Berkas README tersimpan sebagai UTF-16 LE dengan BOM, sehingga
+            halaman repo menampilkan karakter rusak. Ditulis ulang sebagai UTF-8
+            berisi metode, angka pengukuran, dan hasil benchmark.
+          </p>
+          <span class="was">sebelum: <b>UTF-16 LE + CRLF</b>, hanya berisi "# TUBES-AKA"</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Masukan salah membuat menu berputar</h3>
+          <p>
+            Mengetik huruf pada prompt angka membuat <code>cin</code> masuk
+            status gagal dan menu berulang tanpa henti. Sekarang status
+            dibersihkan, masukan tidak valid ditolak dengan pesan, dan EOF
+            keluar dengan rapi.
+          </p>
+          <span class="was">sebelum: <b>loop tak berujung</b> pada masukan non-numerik</span>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <h3 class="step__t">Sumber data</h3>
+        <dl>
+          <dt>Dataset</dt>
+          <dd>SNAP Facebook ego-network (Stanford Network Analysis Project), ego 0</dd>
+          <dt>Berkas</dt>
+          <dd>facebook/0.feat — 347 node, 224 dimensi</dd>
+          <dt>Repositori</dt>
+          <dd><a href="https://github.com/DHO212/TUBES-AKA" rel="noopener">github.com/DHO212/TUBES-AKA</a></dd>
+        </dl>
+      </div>
+      <div>
+        <h3 class="step__t">Pengukuran</h3>
+        <dl>
+          <dt>Kompiler</dt>
+          <dd>g++ -std=c++11 -O2 -Wall -Wextra</dd>
+          <dt>Tabel benchmark</dt>
+          <dd>Akun 207 vs 250, ego 0, satu mesin</dd>
+          <dt>Rentang uji</dt>
+          <dd>N = 1, 10, 20, 50, 100, 224, 500, 1000, 2000, 5000, 10000</dd>
+          <dt>Sapuan validasi</dt>
+          <dd>190 pasangan dari 20 akun pertama, ambang 80%</dd>
+        </dl>
+      </div>
+      <div>
+        <h3 class="step__t">Catatan</h3>
+        <p>
+          Seluruh angka pada halaman ini berasal dari dua sumber: keluaran
+          program C++ (bench.json) dan hitungan ulang atas berkas .feat
+          (validation.json). Tidak ada angka yang diketik tangan.
+        </p>
+        <p>
+          Penghitung di Bab 4 menjalankan LCS di peramban atas data fitur yang
+          sama, dan hasilnya diperiksa silang terhadap kedua berkas itu saat
+          halaman dimuat.
+        </p>
+      </div>
+    </div>
+    <hr class="footer__rule">
+    <p class="disclaimer">
+      Tugas Besar Analisis Kompleksitas Algoritma. Halaman statis tanpa
+      pelacakan, tanpa dependensi selain font. Terrain pada bagian atas
+      dibangkitkan secara prosedural dari fBm dan ridged multifractal, lalu
+      diproyeksikan dengan kamera perspektif; tidak ada model 3D yang diunduh.
+    </p>
+  </div>
+</footer>
+
+<script src="terrain.min.js" defer></script>
+<script src="motion.min.js" defer></script>
+<script src="app.min.js" defer></script>
+</body>
+</html>

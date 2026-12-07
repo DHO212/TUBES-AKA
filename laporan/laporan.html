@@ -1,0 +1,569 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
+<title>Laporan Tugas Besar AKA — Deteksi Kemiripan Pola Perilaku Akun dengan LCS</title>
+<style>
+@page {
+  size: A4;
+  margin: 28mm 24mm 26mm 28mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Liberation Serif", serif; font-size: 9pt; color: #6B6558;
+  }
+  @top-right {
+    content: "TUBES AKA — LCS";
+    font-family: "Liberation Mono", monospace; font-size: 7.5pt;
+    letter-spacing: 0.08em; color: #8a8272;
+  }
+}
+@page :first { @top-right { content: none; } }
+* { box-sizing: border-box; }
+body {
+  font-family: "Liberation Serif", "Times New Roman", serif;
+  font-size: 11pt; line-height: 1.55; color: #17150F; margin: 0;
+  hyphens: auto; text-align: justify;
+}
+h1 {
+  font-size: 14pt; font-weight: bold; margin: 22pt 0 9pt;
+  page-break-after: avoid; break-after: avoid; text-align: left;
+  border-bottom: 0.6pt solid #cfc7b6; padding-bottom: 3pt;
+}
+.subhead { font-size: 12pt; font-weight: bold; margin: 14pt 0 5pt;
+  page-break-after: avoid; break-after: avoid; color: #3D3930; text-align: left; }
+p { margin: 0 0 7pt; orphans: 2; widows: 2; }
+p.title { font-size: 20pt; font-weight: bold; text-align: center; margin: 0 0 3pt; letter-spacing: 0.01em; }
+p.subtitle { font-size: 12pt; font-style: italic; text-align: center; color: #4A453A;
+  margin: 8pt 0 20pt; line-height: 1.45; }
+p.code {
+  font-family: "Liberation Mono", monospace; font-size: 9pt;
+  background: #efeae0; border-left: 2pt solid #7a1f1f; padding: 5pt 8pt;
+  margin: 5pt 0 8pt; text-align: left; page-break-inside: avoid;
+}
+p.caption {
+  font-size: 9pt; font-style: italic; color: #6B6558;
+  text-align: center; margin: 3pt 0 14pt; page-break-before: avoid;
+}
+table { width: 100%; border-collapse: collapse; margin: 8pt 0 4pt;
+  font-size: 9pt; page-break-inside: avoid; }
+th { background: #efeae0; border: 0.5pt solid #8a8272; padding: 4pt 5pt;
+  text-align: left; font-weight: bold; }
+td { border: 0.5pt solid #cfc7b6; padding: 3.5pt 5pt; vertical-align: top; }
+tbody tr:nth-child(even) { background: #faf8f3; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+ul, ol { margin: 4pt 0 8pt; padding-left: 16pt; }
+li { margin-bottom: 3pt; }
+figure { margin: 8pt 0 4pt; page-break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; height: auto; border: 0.5pt solid #cfc7b6; }
+h1, .subhead { hyphens: none; }
+</style></head><body>
+<p class="title">LAPORAN TUGAS BESAR</p>
+<p class="title">ANALISIS KOMPLEKSITAS ALGORITMA</p>
+<p class="subtitle">Deteksi Kemiripan Pola Perilaku Akun Menggunakan Longest Common Subsequence (LCS) pada Dataset Jejaring Sosial</p>
+<p>&nbsp;</p>
+<table><thead><tr>
+<th>Item</th>
+<th>Keterangan</th>
+</tr></thead><tbody>
+<tr>
+<td>Mata kuliah</td>
+<td>Analisis Kompleksitas Algoritma</td>
+</tr>
+<tr>
+<td>Topik</td>
+<td>Deteksi kemiripan pola perilaku dua akun (indikasi bot) dengan LCS</td>
+</tr>
+<tr>
+<td>Dataset</td>
+<td>SNAP Facebook ego-network — ego 0, 347 akun, 224 dimensi fitur</td>
+</tr>
+<tr>
+<td>Bahasa pemrograman</td>
+<td>C++ (standar C++11)</td>
+</tr>
+<tr>
+<td>Lingkungan uji</td>
+<td>Linux x86-64, g++ -O2 -Wall -Wextra</td>
+</tr>
+<tr>
+<td>Aplikasi</td>
+<td>Program desktop berbasis menu + laporan web interaktif</td>
+</tr>
+<tr>
+<td>Repositori</td>
+<td>github.com/DHO212/TUBES-AKA</td>
+</tr>
+<tr>
+<td>Halaman web</td>
+<td>dho212.github.io/TUBES-AKA</td>
+</tr>
+</tbody></table>
+<h1>1. Pendahuluan</h1>
+<p class="subhead">1.1 Latar Belakang Masalah</p>
+<p>Media sosial menghasilkan data perilaku dalam jumlah besar. Setiap akun meninggalkan jejak berupa kumpulan aktivitas yang dapat diringkas menjadi sebuah urutan. Ketika dua akun memperlihatkan urutan aktivitas yang hampir identik, ada indikasi bahwa keduanya dikendalikan oleh pihak yang sama, misalnya sekumpulan akun bot yang dijalankan oleh satu skrip.</p>
+<p>Pertanyaan yang diangkat pada tugas besar ini adalah: seberapa mirip pola perilaku dua akun, dan bagaimana cara mengukurnya secara terukur sehingga dapat dipakai untuk menandai indikasi bot. Ukuran yang dipakai adalah Longest Common Subsequence (LCS), yaitu panjang urutan terpanjang yang muncul pada kedua akun tanpa mengubah urutan aslinya.</p>
+<p>LCS dipilih karena dua alasan. Pertama, LCS mempertahankan urutan, sehingga dua akun yang memiliki aktivitas sama tetapi berbeda urutan tidak dianggap identik. Kedua, LCS memiliki dua bentuk implementasi yang jelas berbeda kelas kompleksitasnya — iteratif O(m·n) dan rekursif O(2^(m+n)) — sehingga cocok untuk memenuhi tuntutan tugas membandingkan algoritma iteratif dan rekursif dari sisi efisiensi.</p>
+<p class="subhead">1.2 Rumusan Masalah</p>
+<ol><li>Bagaimana merepresentasikan perilaku akun pada dataset jejaring sosial agar dapat dibandingkan dengan LCS?</li><li>Bagaimana mengimplementasikan LCS dalam bentuk iteratif dan rekursif, serta bagaimana perbedaan kelas kompleksitas waktunya?</li><li>Berapa running time kedua implementasi pada berbagai ukuran masukan, dan bagaimana bentuk grafik pertumbuhannya?</li><li>Apakah hasil LCS dapat dipakai untuk mendeteksi indikasi bot secara sahih?</li></ol>
+<p class="subhead">1.3 Tujuan</p>
+<ol><li>Membangun aplikasi sederhana yang mendeteksi kemiripan pola perilaku dua akun menggunakan LCS.</li><li>Menentukan kelas kompleksitas waktu algoritma iteratif dan rekursif secara analitis.</li><li>Mengukur running time kedua algoritma pada ukuran masukan 1 sampai 10.000 dan menyajikan grafiknya.</li><li>Membandingkan efisiensi kedua algoritma dan menjelaskan implikasi praktisnya.</li></ol>
+<p class="subhead">1.4 Batasan</p>
+<ul><li>Dataset yang dipakai adalah SNAP Facebook ego-network, ego 0, dengan 347 akun dan 224 dimensi fitur biner per akun.</li><li>Fitur pada dataset bersifat anonim (tidak diberi nama), sehingga analisis menyangkut pola urutan fitur, bukan makna tiap aktivitas.</li><li>Running time diukur pada satu mesin dengan kompiler dan opsi optimasi tetap, sehingga yang dibandingkan adalah pertumbuhan relatif, bukan waktu absolut lintas perangkat.</li><li>Ambang batas indikasi bot bersifat dapat dikonfigurasi, bukan hasil validasi terhadap label ground truth, karena dataset tidak menyediakan label bot.</li></ul>
+<h1>2. Landasan Teori</h1>
+<p class="subhead">2.1 Longest Common Subsequence</p>
+<p>Diberikan dua barisan X dengan panjang m dan Y dengan panjang n. Longest Common Subsequence adalah barisan Z dengan panjang k yang merupakan subbarisan dari X dan sekaligus subbarisan dari Y, dan tidak ada subbarisan lain yang lebih panjang. Subbarisan diperoleh dengan menghapus nol atau lebih elemen tanpa mengubah urutan elemen yang tersisa.</p>
+<p>LCS memiliki struktur optimal yang memenuhi prinsip optimalitas Bellman. Jika x_m = y_n, maka LCS kedua barisan sama dengan LCS dari X tanpa elemen terakhir dan Y tanpa elemen terakhir, ditambah satu. Jika x_m tidak sama dengan y_n, maka LCS adalah yang terpanjang di antara LCS(X tanpa x_m, Y) dan LCS(X, Y tanpa y_n). Relasi rekurens ini menjadi dasar kedua implementasi.</p>
+<p class="subhead">2.2 Kompleksitas Waktu Kedua Implementasi</p>
+<p>Implementasi iteratif mengisi tabel berukuran (m+1) kali (n+1) secara bottom-up. Setiap sel diisi satu kali dengan pekerjaan konstan, sehingga kompleksitas waktunya O(m·n) dan kompleksitas memorinya dapat ditekan menjadi O(n) dengan hanya menyimpan dua baris tabel.</p>
+<p>Implementasi rekursif menuruni relasi rekurens secara langsung. Pada kasus terburuk setiap pemanggilan bercabang menjadi dua, sehingga jumlah pemanggilan tumbuh secara eksponensial dan kompleksitas waktunya O(2^(m+n)). Sebagian besar subpersoalan dihitung berulang kali; inilah sumber inefisiensi utama. Dengan menambahkan memoisasi, setiap subpersoalan hanya dihitung sekali sehingga kompleksitasnya turun menjadi O(m·n) dengan memori O(m·n).</p>
+<table><thead><tr>
+<th>Varian</th>
+<th>Kompleksitas waktu</th>
+<th>Kompleksitas memori</th>
+<th>Sifat</th>
+</tr></thead><tbody>
+<tr>
+<td>Iteratif</td>
+<td>O(m·n)</td>
+<td>O(n)</td>
+<td>bottom-up, dua baris bergulir</td>
+</tr>
+<tr>
+<td>Rekursif naif</td>
+<td>O(2^(m+n))</td>
+<td>O(m+n)</td>
+<td>top-down, tanpa memoisasi</td>
+</tr>
+<tr>
+<td>Rekursif memo</td>
+<td>O(m·n)</td>
+<td>O(m·n)</td>
+<td>top-down dengan tabel memo</td>
+</tr>
+</tbody></table>
+<p class="caption">Tabel 1. Kelas kompleksitas ketiga varian algoritma yang diimplementasikan.</p>
+<p class="subhead">2.3 Ukuran Kemiripan</p>
+<p>Panjang LCS saja belum cukup sebagai ukuran kemiripan, karena nilainya bergantung pada panjang kedua barisan. Ukuran yang dipakai adalah koefisien Dice atas urutan posisi fitur aktif:</p>
+<p class="code">kemiripan = 2 · LCS(A,B) / (|A| + |B|) · 100%</p>
+<p>Nilai kemiripan berada pada rentang 0 sampai 100 persen. Sebagai pembanding, dihitung pula koefisien Jaccard, yaitu perbandingan antara besar irisan dan besar gabungan himpunan fitur aktif kedua akun. Jaccard mengabaikan urutan, sehingga selisih antara Dice dan Jaccard menunjukkan seberapa besar peran urutan dalam penilaian kemiripan.</p>
+<h1>3. Metode dan Perancangan</h1>
+<p class="subhead">3.1 Dataset</p>
+<p>Dataset yang digunakan adalah Facebook ego-network dari Stanford Network Analysis Project (SNAP). Setiap ego-network terdiri atas satu akun pusat beserta akun-akun yang terhubung dengannya. Berkas yang dipakai adalah berkas .feat, yang berisi satu baris per akun dengan format: identitas akun diikuti vektor fitur biner.</p>
+<table><thead><tr>
+<th>Ego</th>
+<th class="num">Jumlah akun</th>
+<th class="num">Dimensi fitur</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td class="num">347</td>
+<td class="num">224</td>
+</tr>
+<tr>
+<td>107</td>
+<td class="num">1.045</td>
+<td class="num">576</td>
+</tr>
+<tr>
+<td>348</td>
+<td class="num">227</td>
+<td class="num">161</td>
+</tr>
+<tr>
+<td>414</td>
+<td class="num">159</td>
+<td class="num">105</td>
+</tr>
+<tr>
+<td>686</td>
+<td class="num">170</td>
+<td class="num">63</td>
+</tr>
+<tr>
+<td>698</td>
+<td class="num">66</td>
+<td class="num">48</td>
+</tr>
+<tr>
+<td>1684</td>
+<td class="num">792</td>
+<td class="num">319</td>
+</tr>
+<tr>
+<td>1912</td>
+<td class="num">755</td>
+<td class="num">480</td>
+</tr>
+<tr>
+<td>3437</td>
+<td class="num">547</td>
+<td class="num">262</td>
+</tr>
+<tr>
+<td>3980</td>
+<td class="num">59</td>
+<td class="num">42</td>
+</tr>
+</tbody></table>
+<p class="caption">Tabel 2. Sepuluh ego-network yang tersedia pada dataset. Pengujian utama memakai ego 0.</p>
+<p>Vektor fitur pada dataset ini sangat jarang (sparse). Pada ego 0, satu akun rata-rata hanya memiliki 9,56 fitur bernilai satu dari 224 dimensi. Sisanya bernilai nol. Sifat ini menjadi kunci permasalahan yang dibahas pada Bab 5.</p>
+<p class="subhead">3.2 Representasi Perilaku Akun</p>
+<p>Setiap akun diringkas menjadi daftar posisi fitur yang aktif, yaitu posisi indeks tempat nilai fitur tidak sama dengan nol, diurutkan menaik. Sebagai contoh, baris dengan nilai fitur 0 1 0 0 1 pada lima posisi pertama menghasilkan urutan posisi [1, 4]. LCS kemudian dijalankan atas urutan posisi ini, bukan atas vektor mentah.</p>
+<p>Parameter N menyatakan banyaknya posisi fitur yang dipindai dari awal vektor. Jika N melebihi dimensi berkas, pemindaian diputar ulang secara siklik. Dengan cara ini pertumbuhan running time tetap dapat diamati pada N yang lebih besar dari dimensi dataset.</p>
+<p class="subhead">3.3 Rancangan Aplikasi</p>
+<p>Aplikasi dibuat dalam dua bentuk. Bentuk pertama adalah program C++ berbasis menu dengan tiga fungsi utama: menguji satu pasangan akun dengan algoritma pilihan, menjalankan benchmark untuk banyak ukuran masukan sekaligus, dan mengubah pengaturan dataset. Bentuk kedua adalah laporan web interaktif yang menjalankan algoritma yang sama di dalam peramban, memakai data fitur yang identik, sehingga hasil keduanya dapat dibandingkan langsung.</p>
+<ul><li>Menu 1 — Uji Deteksi: memilih algoritma (iteratif, rekursif naif, rekursif memo, atau ketiganya) dan ukuran masukan N, lalu menampilkan panjang LCS, kemiripan, Jaccard, status indikasi, dan running time.</li><li>Menu 2 — Benchmark: menjalankan semua varian pada daftar N yang ditentukan, lalu mencetak tabel perbandingan dan grafik batang.</li><li>Menu 3 — Pengaturan: mengubah ego, identitas kedua akun, dan ambang batas indikasi bot.</li></ul>
+<p class="subhead">3.4 Batas Anggaran Rekursif</p>
+<p>Rekursif naif tanpa batas tidak dapat diuji pada masukan besar karena program tidak selesai. Karena itu ditetapkan anggaran sebesar 50.000.000 pemanggilan fungsi. Ketika anggaran tercapai, hasil ditandai DILEWATI dan tidak dipakai menghitung kemiripan — bukan dianggap nol — sehingga laporan tidak mencampurkan ketidakmampuan mengukur dengan hasil pengukuran yang bernilai nol.</p>
+<h1>4. Hasil dan Analisis Running Time</h1>
+<p class="subhead">4.1 Skenario Pengukuran</p>
+<p>Pengukuran dilakukan pada ego 0 dengan pasangan akun 207 dan 250. Ukuran masukan yang dipakai adalah 1, 10, 20, 50, 100, 224, 500, 1.000, 2.000, 5.000, dan 10.000. Setiap pengukuran mengambil waktu dengan jam resolusi tinggi dan mencatat selang waktu dalam milidetik. Ketiga varian dijalankan pada pasangan akun dan ukuran masukan yang sama.</p>
+<table><thead><tr>
+<th class="num">N</th>
+<th class="num">Aktif A</th>
+<th class="num">Aktif B</th>
+<th class="num">LCS</th>
+<th class="num">Iteratif (ms)</th>
+<th class="num">Rek naif (ms)</th>
+<th class="num">Memo (ms)</th>
+</tr></thead><tbody>
+<tr>
+<td class="num">1</td>
+<td class="num">0</td>
+<td class="num">0</td>
+<td class="num">0</td>
+<td class="num">0,0003</td>
+<td class="num">0,0001</td>
+<td class="num">0,0000</td>
+</tr>
+<tr>
+<td class="num">10</td>
+<td class="num">0</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td class="num">0,0000</td>
+<td class="num">0,0000</td>
+<td class="num">0,0000</td>
+</tr>
+<tr>
+<td class="num">20</td>
+<td class="num">1</td>
+<td class="num">2</td>
+<td class="num">1</td>
+<td class="num">0,0008</td>
+<td class="num">0,0001</td>
+<td class="num">0,0002</td>
+</tr>
+<tr>
+<td class="num">50</td>
+<td class="num">1</td>
+<td class="num">2</td>
+<td class="num">1</td>
+<td class="num">0,0002</td>
+<td class="num">0,0001</td>
+<td class="num">0,0001</td>
+</tr>
+<tr>
+<td class="num">100</td>
+<td class="num">7</td>
+<td class="num">8</td>
+<td class="num">6</td>
+<td class="num">0,0004</td>
+<td class="num">0,0046</td>
+<td class="num">0,0007</td>
+</tr>
+<tr>
+<td class="num">224</td>
+<td class="num">10</td>
+<td class="num">10</td>
+<td class="num">8</td>
+<td class="num">0,0007</td>
+<td class="num">0,1094</td>
+<td class="num">0,0006</td>
+</tr>
+<tr>
+<td class="num">500</td>
+<td class="num">22</td>
+<td class="num">23</td>
+<td class="num">18</td>
+<td class="num">0,0014</td>
+<td class="num">dilewati</td>
+<td class="num">0,0014</td>
+</tr>
+<tr>
+<td class="num">1.000</td>
+<td class="num">47</td>
+<td class="num">48</td>
+<td class="num">38</td>
+<td class="num">0,0041</td>
+<td class="num">dilewati</td>
+<td class="num">0,0070</td>
+</tr>
+<tr>
+<td class="num">2.000</td>
+<td class="num">90</td>
+<td class="num">90</td>
+<td class="num">72</td>
+<td class="num">0,0145</td>
+<td class="num">dilewati</td>
+<td class="num">0,0254</td>
+</tr>
+<tr>
+<td class="num">5.000</td>
+<td class="num">226</td>
+<td class="num">226</td>
+<td class="num">181</td>
+<td class="num">0,0951</td>
+<td class="num">dilewati</td>
+<td class="num">0,2050</td>
+</tr>
+<tr>
+<td class="num">10.000</td>
+<td class="num">449</td>
+<td class="num">450</td>
+<td class="num">360</td>
+<td class="num">0,3504</td>
+<td class="num">dilewati</td>
+<td class="num">0,6599</td>
+</tr>
+</tbody></table>
+<p class="caption">Tabel 3. Running time ketiga varian LCS pada ego 0, akun 207 vs 250. Kolom LCS menunjukkan panjang LCS yang dihasilkan; nilainya identik pada ketiga varian di setiap baris, yang sekaligus menjadi uji kebenaran implementasi.</p>
+<figure><img src="/home/adminganteng21/kerja/laporan/grafik-loglog.png" alt="Grafik running time"></figure>
+<p class="caption">Gambar 1. Grafik running time terhadap ukuran masukan dalam skala logaritmik pada kedua sumbu. Rekursif naif hanya tampil sampai N = 224 karena anggaran langkahnya habis di atas nilai tersebut.</p>
+<figure><img src="/home/adminganteng21/kerja/laporan/grafik-linear.png" alt="Grafik running time"></figure>
+<p class="caption">Gambar 2. Perbandingan iteratif dan rekursif memo pada skala sumbu X logaritmik dan sumbu Y linear. Kedua kurva berimpit, sesuai kompleksitas waktu keduanya yang sama-sama O(m·n).</p>
+<p class="subhead">4.2 Analisis Pertumbuhan Iteratif</p>
+<p>Pada varian iteratif, running time naik dari 0,0003 ms pada N = 1 menjadi 0,3504 ms pada N = 10.000. Kenaikan ini bukan kenaikan yang sebanding dengan N, melainkan sebanding dengan kuadrat panjang urutan yang sesungguhnya. Perlu dicatat bahwa panjang urutan yang sesungguhnya bukan N, melainkan banyaknya fitur aktif dalam rentang N. Pada N = 10.000 dengan dimensi 224, pemindaian berlangsung sekitar 45 kali putaran dan menghasilkan 449 fitur aktif untuk akun A serta 450 untuk akun B. Jadi yang dihitung LCS adalah sekitar 449 kali 450 sel, bukan 10.000 kali 10.000 sel.</p>
+<p>Karena itu kurva iteratif pada skala log-log tampak landai: panjang urutan tumbuh kira-kira linear terhadap N, sehingga jumlah sel tabel tumbuh mendekati kuadratik terhadap N, dan waktu eksekusi berada di antara linear dan kuadratik pada rentang yang diuji. Ini konsisten dengan kompleksitas O(m·n) apabila m dan n adalah panjang urutan yang benar-benar diproses.</p>
+<p class="subhead">4.3 Analisis Pertumbuhan Rekursif Naif</p>
+<p>Pada N = 100, rekursif naif memerlukan 0,0046 ms, sementara iteratif hanya 0,0004 ms — sekitar sebelas kali lebih lambat untuk hasil yang sama. Pada N = 224, jaraknya melebar menjadi 0,1094 ms berbanding 0,0007 ms, yaitu sekitar 156 kali lebih lambat. Perbandingan ini diambil pada N = 224 karena di atas nilai tersebut rekursif naif tidak lagi dapat diselesaikan dalam anggaran langkah.</p>
+<p>Perilaku ini sesuai dengan bentuk kurva O(2^(m+n)): setiap kenaikan panjang urutan menggandakan jumlah kemungkinan jalur rekursi, sehingga waktu tumbuh eksponensial. Yang penting untuk ditekankan adalah bahwa lonjakan ini bukan disebabkan oleh rekursi sebagai teknik, melainkan oleh Perhitungan Berulang atas subpersoalan yang sama. Hal ini dibuktikan oleh varian ketiga.</p>
+<p class="subhead">4.4 Analisis Pertumbuhan Rekursif Memo</p>
+<p>Rekursif memo menghasilkan panjang LCS yang sama persis dengan iteratif pada seluruh sebelas ukuran masukan, tetapi running time-nya sedikit lebih tinggi pada N besar: 0,6599 ms berbanding 0,3504 ms pada N = 10.000. Selisih ini berasal dari biaya tambahan pengelolaan tabel memo berukuran penuh (m kali n), sedangkan versi iteratif hanya menyimpan dua baris. Dengan kata lain, memoisasi berhasil memangkas kompleksitas eksponensial menjadi polinomial, tetapi tidak otomatis mengalahkan versi iteratif yang sudah optimal dari sisi memori.</p>
+<p>Perbandingan antara rekursif naif dan rekursif memo inilah yang menjadi inti analisis. Keduanya memakai strategi rekursif yang sama; satu-satunya perbedaan adalah ada atau tidaknya penyimpanan hasil subpersoalan. Pada N = 224, penambahan memoisasi menurunkan waktu dari 0,1094 ms menjadi 0,0006 ms, yaitu sekitar 180 kali lebih cepat, untuk hasil yang identik.</p>
+<table><thead><tr>
+<th>Perbandingan</th>
+<th class="num">Rasio waktu</th>
+<th>Keterangan</th>
+</tr></thead><tbody>
+<tr>
+<td>Rek naif vs iteratif pada N = 100</td>
+<td class="num">± 11 kali lebih lambat</td>
+<td>selisih mulai terlihat</td>
+</tr>
+<tr>
+<td>Rek naif vs iteratif pada N = 224</td>
+<td class="num">± 156 kali lebih lambat</td>
+<td>batas akhir pengukuran naif</td>
+</tr>
+<tr>
+<td>Rek naif vs memo pada N = 224</td>
+<td class="num">± 180 kali lebih lambat</td>
+<td>efek memoisasi pada algoritma yang sama</td>
+</tr>
+<tr>
+<td>Memo vs iteratif pada N = 10.000</td>
+<td class="num">± 1,9 kali lebih lambat</td>
+<td>biaya tabel memo berukuran penuh</td>
+</tr>
+</tbody></table>
+<p class="caption">Tabel 4. Ringkasan perbandingan efisiensi antar varian pada titik-titik ukur yang representatif.</p>
+<p class="subhead">4.5 Penentuan Kelas Kompleksitas</p>
+<p>Kelas kompleksitas ditentukan dengan dua cara yang saling menguatkan. Secara analitis, penghitungan jumlah operasi dasar pada ketiga implementasi menghasilkan O(m·n) untuk iteratif, O(2^(m+n)) untuk rekursif naif, dan O(m·n) untuk rekursif memo. Secara empiris, bentuk kurva pada Gambar 1 sesuai dengan prediksi tersebut: kurva iteratif dan memo berbentuk garis lurus pada skala log-log dengan kemiringan yang landai dan berimpit satu sama lain, sedangkan kurva rekursif naif melengkung tajam ke atas sebelum terpotong oleh anggaran langkah.</p>
+<p>Kesimpulan yang dapat ditarik: untuk persoalan LCS, pemilihan algoritma rekursif tanpa memoisasi tidak dapat dipertanggungjawabkan secara efisiensi. Rekursif memo layak dipakai ketika keterbacaan kode lebih penting daripada konsumsi memori, sedangkan versi iteratif menjadi pilihan utama ketika memori terbatas atau ukuran masukan besar.</p>
+<h1>5. Temuan Penting: Kesahihan Deteksi</h1>
+<p class="subhead">5.1 Masalah pada Representasi Awal</p>
+<p>Versi pertama program menjalankan LCS langsung pada vektor fitur mentah. Program berjalan tanpa kesalahan dan menghasilkan angka, tetapi angkanya tidak bermakna. Karena vektor fitur sangat jarang, hampir setiap posisi bernilai nol pada akun pertama juga bernilai nol pada akun kedua, sehingga posisi-posisi nol itu dihitung sebagai kecocokan. Akibatnya kemiripan dua akun yang sama sekali tidak berhubungan tetap berada di kisaran sembilan puluhan persen.</p>
+<p>Untuk membuktikan hal ini, dilakukan penyapuan terhadap seluruh pasangan yang dapat dibentuk dari 20 akun pertama ego 0, yaitu 190 pasangan, pada tiga ukuran masukan. Hasilnya dibandingkan antara representasi vektor mentah dan representasi posisi fitur aktif.</p>
+<table><thead><tr>
+<th>Representasi</th>
+<th class="num">N</th>
+<th class="num">Kemiripan minimum</th>
+<th class="num">Median</th>
+<th class="num">Maksimum</th>
+<th class="num">Ditandai bot (≥80%)</th>
+</tr></thead><tbody>
+<tr>
+<td>Vektor mentah</td>
+<td class="num">10</td>
+<td class="num">90,0%</td>
+<td class="num">90,0%</td>
+<td class="num">100,0%</td>
+<td class="num">190 dari 190</td>
+</tr>
+<tr>
+<td>Vektor mentah</td>
+<td class="num">100</td>
+<td class="num">89,0%</td>
+<td class="num">95,0%</td>
+<td class="num">100,0%</td>
+<td class="num">190 dari 190</td>
+</tr>
+<tr>
+<td>Vektor mentah</td>
+<td class="num">224</td>
+<td class="num">93,3%</td>
+<td class="num">96,4%</td>
+<td class="num">100,0%</td>
+<td class="num">190 dari 190</td>
+</tr>
+<tr>
+<td>Posisi fitur aktif</td>
+<td class="num">10</td>
+<td class="num">0,0%</td>
+<td class="num">0,0%</td>
+<td class="num">100,0%</td>
+<td class="num">2 dari 190</td>
+</tr>
+<tr>
+<td>Posisi fitur aktif</td>
+<td class="num">100</td>
+<td class="num">0,0%</td>
+<td class="num">30,8%</td>
+<td class="num">100,0%</td>
+<td class="num">5 dari 190</td>
+</tr>
+<tr>
+<td>Posisi fitur aktif</td>
+<td class="num">224</td>
+<td class="num">0,0%</td>
+<td class="num">33,3%</td>
+<td class="num">100,0%</td>
+<td class="num">2 dari 190</td>
+</tr>
+</tbody></table>
+<p class="caption">Tabel 5. Perbandingan kesahihan deteksi antara dua representasi data pada 190 pasangan akun ego 0, dengan ambang 80%.</p>
+<p class="subhead">5.2 Interpretasi</p>
+<p>Pada representasi vektor mentah, seluruh 190 pasangan ditandai sebagai indikasi bot pada ketiga ukuran masukan. Detektor yang menandai semua objek sama saja dengan detektor yang tidak menandai apa pun; nilai ambang batas menjadi tidak berfungsi karena tidak ada satu pun pasangan yang berada di bawahnya.</p>
+<p>Setelah representasi diubah menjadi daftar posisi fitur aktif, kemiripan tersebar pada rentang yang wajar, yaitu 0 sampai 100 persen dengan median sekitar 30 persen. Jumlah pasangan yang melewati ambang 80% turun menjadi 2 sampai 5 dari 190, tergantung ukuran masukan. Pada titik ini ambang batas kembali berfungsi sebagai penyaring, dan status indikasi bot menjadi bermakna.</p>
+<p>Kesimpulan metodologisnya: memilih algoritma yang benar tidak cukup apabila representasi datanya salah. Kompleksitas algoritma menjawab pertanyaan seberapa cepat komputasi berjalan, sedangkan representasi data menentukan apakah hasil komputasi itu bermakna. Kedua hal ini perlu diselesaikan bersama.</p>
+<p class="subhead">5.3 Contoh Kasus</p>
+<table><thead><tr>
+<th>Akun A</th>
+<th>Akun B</th>
+<th class="num">Fitur aktif</th>
+<th class="num">LCS</th>
+<th class="num">Kemiripan</th>
+<th class="num">Jaccard</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr>
+<td>207</td>
+<td>250</td>
+<td class="num">10 / 10</td>
+<td class="num">8</td>
+<td class="num">80,0%</td>
+<td class="num">66,7%</td>
+<td>Terindikasi mirip</td>
+</tr>
+<tr>
+<td>236</td>
+<td>271</td>
+<td class="num">22 / 24</td>
+<td class="num">14</td>
+<td class="num">60,9%</td>
+<td class="num">43,8%</td>
+<td>Terindikasi mirip</td>
+</tr>
+<tr>
+<td>152</td>
+<td>346</td>
+<td class="num">21 / 20</td>
+<td class="num">12</td>
+<td class="num">58,5%</td>
+<td class="num">41,4%</td>
+<td>Pola berbeda</td>
+</tr>
+<tr>
+<td>5</td>
+<td>9</td>
+<td class="num">7 / 2</td>
+<td class="num">3</td>
+<td class="num">44,4%</td>
+<td class="num">—</td>
+<td>Pola berbeda</td>
+</tr>
+<tr>
+<td>278</td>
+<td>331</td>
+<td class="num">10 / 20</td>
+<td class="num">0</td>
+<td class="num">0,0%</td>
+<td class="num">0,0%</td>
+<td>Pola berbeda</td>
+</tr>
+</tbody></table>
+<p class="caption">Tabel 6. Contoh hasil deteksi pada ego 0, dihitung pada seluruh dimensi fitur dengan ambang 60%.</p>
+<p>Perhatikan pasangan 278 dan 331: keduanya memiliki fitur aktif yang cukup banyak, tetapi tidak satu pun posisi fiturnya berurutan sama, sehingga panjang LCS nol dan kemiripannya nol persen. Sebaliknya, pasangan 207 dan 250 memiliki masing-masing sepuluh fitur aktif dengan delapan di antaranya berurutan sama, sehingga kemiripannya mencapai 80 persen. Perbedaan yang tegas antara kedua kasus ini menunjukkan bahwa ukuran yang dipakai memang menangkap kesamaan urutan, bukan sekadar kesamaan jumlah aktivitas.</p>
+<h1>6. Kesimpulan dan Saran</h1>
+<p class="subhead">6.1 Kesimpulan</p>
+<ol><li>LCS dapat dipakai untuk mendeteksi kemiripan pola perilaku dua akun, dengan syarat data akun direpresentasikan sebagai urutan posisi fitur aktif, bukan sebagai vektor biner mentah.</li><li>Ketiga implementasi menghasilkan panjang LCS yang identik pada seluruh ukuran masukan yang diuji, sehingga kebenaran ketiganya dapat saling memverifikasi.</li><li>Kelas kompleksitas waktu ketiganya adalah O(m·n) untuk iteratif, O(2^(m+n)) untuk rekursif naif, dan O(m·n) untuk rekursif memo. Hasil pengukuran running time konsisten dengan ketiga kelas tersebut.</li><li>Pada N = 224, rekursif naif sekitar 156 kali lebih lambat daripada iteratif, dan sekitar 180 kali lebih lambat daripada rekursif memo, untuk hasil yang sama persis.</li><li>Representasi data yang salah dapat membuat algoritma yang benar menghasilkan kesimpulan yang salah: pada representasi vektor mentah, 190 dari 190 pasangan ditandai bot, sehingga deteksi kehilangan makna.</li></ol>
+<p class="subhead">6.2 Saran</p>
+<ul><li>Untuk pengembangan lanjutan, ambang batas sebaiknya ditentukan melalui validasi terhadap data berlabel, bukan ditetapkan secara manual, agar angka kemiripan dapat diterjemahkan menjadi probabilitas indikasi bot.</li><li>Pembobotan fitur dapat dipertimbangkan, karena tidak semua jenis aktivitas memiliki bobot indikatif yang sama terhadap perilaku bot.</li><li>Ukuran kemiripan lain seperti rasio kemiripan berbasis n-gram dapat dibandingkan dengan LCS untuk melihat apakah penambahan informasi urutan lokal meningkatkan akurasi deteksi.</li><li>Untuk dataset yang jauh lebih besar, versi iteratif dengan memori O(n) tetap menjadi pilihan utama, sedangkan rekursif memo sebaiknya dihindari karena konsumsi memorinya O(m·n).</li></ul>
+<h1>Lampiran A — Petunjuk Menjalankan Program</h1>
+<p>Program dikompilasi dengan perintah berikut:</p>
+<p class="code">g++ -std=c++11 -O2 -Wall -Wextra -o bin/lcs src/main.cpp src/lcs.cpp</p>
+<p>Setelah kompilasi, program dijalankan dengan perintah ./bin/lcs. Program membaca berkas dataset dari direktori facebook/ relatif terhadap direktori kerja. Struktur berkas sumber adalah sebagai berikut:</p>
+<table><thead><tr>
+<th>Berkas</th>
+<th>Isi</th>
+</tr></thead><tbody>
+<tr>
+<td>src/lcs.h</td>
+<td>Definisi struktur Akun dan HasilLCS, serta prototipe fungsi</td>
+</tr>
+<tr>
+<td>src/lcs.cpp</td>
+<td>Pembacaan dataset, tiga varian LCS, perhitungan kemiripan, tabel dan grafik</td>
+</tr>
+<tr>
+<td>src/main.cpp</td>
+<td>Menu, validasi masukan, dan alur program</td>
+</tr>
+<tr>
+<td>facebook/*.feat</td>
+<td>Dataset SNAP Facebook ego-network</td>
+</tr>
+<tr>
+<td>facebook_lcs.cbp</td>
+<td>Berkas proyek Code::Blocks</td>
+</tr>
+</tbody></table>
+<p class="caption">Tabel 7. Struktur berkas pada repositori.</p>
+<h1>Lampiran B — Catatan Perbaikan</h1>
+<p>Selama pengerjaan, sejumlah masalah ditemukan melalui pengukuran dan telah diperbaiki. Catatan ini disertakan agar proses perbaikan dapat ditelusuri, bukan hanya hasil akhirnya.</p>
+<table><thead><tr>
+<th>Masalah</th>
+<th>Gejala terukur</th>
+<th>Perbaikan</th>
+</tr></thead><tbody>
+<tr>
+<td>Kesahihan deteksi</td>
+<td>190 dari 190 pasangan ditandai bot</td>
+<td>LCS dijalankan pada posisi fitur aktif</td>
+</tr>
+<tr>
+<td>Rekursif membeku</td>
+<td>tidak selesai dalam 10 detik pada ukuran 22</td>
+<td>anggaran langkah 50 juta + varian memo</td>
+</tr>
+<tr>
+<td>Tabel benchmark</td>
+<td>garis tabel meleset 2 karakter dari header</td>
+<td>lebar kolom dihitung dari header</td>
+</tr>
+<tr>
+<td>Format angka bocor</td>
+<td>ambang tampil 6e+01, bukan 60,0</td>
+<td>kembalikan ke defaultfloat setiap selesai</td>
+</tr>
+<tr>
+<td>Berkas README</td>
+<td>UTF-16 LE, tampil rusak di GitHub</td>
+<td>ditulis ulang sebagai UTF-8</td>
+</tr>
+<tr>
+<td>Validasi masukan</td>
+<td>menu berputar tanpa henti pada masukan huruf</td>
+<td>status cin dibersihkan dan divalidasi</td>
+</tr>
+</tbody></table>
+<p class="caption">Tabel 8. Ringkasan masalah yang ditemukan dan perbaikannya.</p>
+</body></html>

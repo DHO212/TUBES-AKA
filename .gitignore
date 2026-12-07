@@ -8,3 +8,7 @@ obj/
 
 # Raw dataset archive (folder facebook/ sudah diekstrak)
 facebook.tar
+
+# Python
+__pycache__/
+*.pyc
